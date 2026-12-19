@@ -122,7 +122,12 @@ function pintarInicio() {
   $('btn-musica-inicio').textContent = '🎵 Música: ' + (musicaActiva() ? 'activada' : 'desactivada');
   const av = $('aviso-modo');
   ['btn-crear', 'btn-unir', 'in-codigo'].forEach((id) => { $(id).disabled = !N.firebaseActivo(); });
-  if (!N.firebaseActivo()) { av.hidden = false; av.textContent = '⚠️ Sin conexión con el servidor de salas: las salas online no funcionan desde aquí. Contra bots y con 2 personas en el mismo móvil se juega igual.'; } else av.hidden = true;
+  if (!N.firebaseActivo()) {
+    av.hidden = false;
+    av.textContent = navigator.onLine === false
+      ? '📴 Sin conexión: puedes jugar contra bots o 2 personas en este móvil. Las salas online vuelven en cuanto haya internet.'
+      : '⚠️ Sin conexión con el servidor de salas: las salas online no funcionan desde aquí. Contra bots y con 2 personas en el mismo móvil se juega igual.';
+  } else av.hidden = true;
   const p = new URLSearchParams(location.search).get('sala');
   if (p && !$('in-codigo').value) $('in-codigo').value = N.normalizarCodigo(p);
 }
@@ -612,8 +617,17 @@ function bind() {
   alHablar(atenuarMusica);
 }
 
+/** Guarda el juego en el móvil para poder jugar sin conexión (y lo deja instalable como app). */
+function registrarOffline() {
+  if (!('serviceWorker' in navigator) || !/^https:|^http:\/\/localhost/.test(location.href)) return;
+  navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo offline: se juega igual con conexión */ });
+  // Si vuelve internet estando en la portada sin salas online, se recarga para activarlas
+  addEventListener('online', () => { if (!N.firebaseActivo() && !$('pantalla-inicio').hidden) location.reload(); });
+}
+
 async function main() {
   bind();
+  registrarOffline();
   await Promise.all([N.iniciarRed(), cargarArte()]);
   pintarInicio();
   try {

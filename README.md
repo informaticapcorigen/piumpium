@@ -51,6 +51,13 @@ node tests/cartas.mjs      # el mazo de 80 cartas nunca pierde ni duplica cartas
 
 Publicado con GitHub Pages desde la rama `main` del repositorio `informaticapcorigen/piumpium`: cada `git push` actualiza la web en un par de minutos. El enlace de invitación tiene la forma `…/?sala=ABCD`.
 
+## Sin conexión e instalable
+
+`sw.js` (service worker) guarda todo el juego en el móvil la primera vez que se abre con internet; después se puede abrir sin conexión y jugar contra bots o 2 personas en el mismo móvil. Las salas online se desactivan solas sin internet. `manifest.webmanifest` e `assets/icono-*.png` permiten «Añadir a pantalla de inicio» (en iPhone conviene, porque Safari borra lo guardado de webs que no se usan).
+
+- El código se pide primero a la red (siempre la última versión) y las ilustraciones y audios salen de lo guardado y se refrescan por detrás.
+- La lista de ilustraciones y voces se lee de `assets/img/lista.json` y `voces.json`: no hay que tocar `sw.js` al añadir archivos. Solo hay que añadir a `NUCLEO` un archivo de código nuevo.
+
 ## Modos de juego
 
 - **🤖 Solo contra bots:** eliges 4–7 jugadores en total y la dificultad (Fácil / Normal / Difícil). Se guarda en tu navegador y se retoma si recargas.

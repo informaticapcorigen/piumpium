@@ -39,10 +39,13 @@ export function pid() {
 
 /* ------------------------------------------------------------- Almacén Firebase */
 async function crearStoreFirebase() {
-  const [{ initializeApp }, db] = await Promise.all([
+  // Sin conexión no se espera: se juega en local al momento. Con mala cobertura, como mucho 8 s.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('Sin conexión');
+  const limite = new Promise((_, ko) => setTimeout(() => ko(new Error('Firebase tarda demasiado')), 8000));
+  const [{ initializeApp }, db] = await Promise.race([Promise.all([
     import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`),
-  ]);
+  ]), limite]);
   const app = initializeApp(firebaseConfig, 'forajidos');
   const base = db.getDatabase(app);
   const R = (code) => db.ref(base, 'salas/' + code);
