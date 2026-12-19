@@ -1,11 +1,11 @@
-# 🤠 Forajidos del Oeste
+# 🤠 PiumPium
 
 Juego de cartas de roles ocultos ambientado en el Far West, para **4–7 jugadores**, pensado para el **móvil en vertical**.
 Misma arquitectura que *Colonos del Valle*: web estática (HTML + CSS + JavaScript ES6 sin compilar) con sincronización en tiempo real mediante **Firebase Realtime Database**. No necesita servidor propio.
 
-**Jugar:** <https://informaticapcorigen.github.io/forajidos-del-oeste/>
+**Jugar:** <https://informaticapcorigen.github.io/piumpium/>
 
-> Es un juego inspirado en las mecánicas clásicas del género (roles ocultos, distancias, disparos y esquivas). Nombre, cartas y personajes son propios.
+> Es un juego inspirado en las mecánicas clásicas del género (roles ocultos, distancias, disparos y esquivas). Nombre, textos, cartas, personajes, ilustraciones, voces y música son propios. Los identificadores internos del código (`disparo`, `renegado`, `willy`…) no se muestran al jugador.
 
 ## Estructura
 
@@ -22,7 +22,7 @@ forajidos-del-oeste/
 ├── voces.json            Texto de cada frase
 ├── assets/               img/ (ilustraciones) · voces/ (mp3) — ver assets/LEEME.txt
 ├── tools/                generar_voces.py · generar_musica.py · procesar_ilustraciones.py · prompt_ilustraciones_chatgpt.md
-├── database.rules.json   Reglas de la base de datos (valen para Forajidos y Colonos)
+├── database.rules.json   Reglas de la base de datos (valen para PiumPium y Colonos)
 └── tests/                sim.mjs (partidas de bots) · cartas.mjs (integridad del mazo) · sim.html
 ```
 
@@ -49,7 +49,7 @@ node tests/cartas.mjs      # el mazo de 80 cartas nunca pierde ni duplica cartas
 
 ## Publicación
 
-Publicado con GitHub Pages desde la rama `main` del repositorio `informaticapcorigen/forajidos-del-oeste`: cada `git push` actualiza la web en un par de minutos. El enlace de invitación tiene la forma `…/?sala=ABCD`.
+Publicado con GitHub Pages desde la rama `main` del repositorio `informaticapcorigen/piumpium`: cada `git push` actualiza la web en un par de minutos. El enlace de invitación tiene la forma `…/?sala=ABCD`.
 
 ## Modos de juego
 
@@ -60,24 +60,24 @@ Publicado con GitHub Pages desde la rama `main` del repositorio `informaticapcor
 
 ## Reglas implementadas
 
-- **Roles:** 4 jugadores = Sheriff, Renegado, 2 Forajidos; 5 = +Ayudante; 6 = +Forajido; 7 = +Ayudante. Solo el Sheriff es público; los demás se revelan al morir. Victoria: Sheriff y ayudantes / Forajidos / Renegado (último en pie).
-- **16 personajes** con habilidad propia (Tuerto, Crupier, Calamidad, Forastero, Chuy, Jordán, Kit, Suertudo, Pablo, Pedro, Rosa, Sid, Matón, Susana, Buitre, Willy). El Sheriff tiene +1 vida.
-- **Mazo de 80 cartas con palo y valor:** Disparo, Esquiva, Trago, Taberna, Diligencia, Tren, Almacén, Sobresalto, Desarme, Duelo, Emboscada, Ráfaga; equipo (Barril, Mira, Caballo, Calabozo, Dinamita) y 5 armas con alcance 1–5.
+- **Roles:** 4 jugadores = Sheriff, Lobo solitario, 2 Forajidos; 5 = +Ayudante; 6 = +Forajido; 7 = +Ayudante. Solo el Sheriff es público; los demás se revelan al morir. Victoria: Sheriff y ayudantes / Forajidos / Lobo solitario (último en pie).
+- **16 personajes** con habilidad propia (El Tuerto, La Crupier, Juana Pólvora, El Forastero, Chuy Manolarga, Abuelo Tonel, Tomás Lupa, Álvaro Trébol, Pancho Escurridizo, Don Rancho, Rosa Catalejo, Doc Jarabe, Toro Malacara, Lola Bolsillos, Enterrador Cuervo, Luiso Gatillo). Tomás, Toro, Álvaro y Luiso son guiños a amigos. El Sheriff tiene +1 vida.
+- **Mazo de 80 cartas con palo y valor:** PiumPium, Esquiva, Trago, Taberna, Diligencia, Tren, Almacén, Sobresalto, Desarme, Duelo, Emboscada, Ráfaga; equipo (Barril, Mira, Caballo, Calabozo, Dinamita) y 5 armas con alcance 1–5.
 - Turno: *Dinamita → Calabozo → robar 2 → jugar → descartar hasta el límite de vidas*. «Sacar carta» (Dinamita, Calabozo, Barril) con palo y valor reales.
-- Distancias circulares sin contar eliminados, con Mira, Caballo, Rosa y Pablo. Un solo Disparo por turno (salvo Pistola Volcánica o Willy).
+- Distancias circulares sin contar eliminados, con Mira, Caballo, Rosa Catalejo y Pancho Escurridizo. Un solo PiumPium por turno (salvo con la Pistolita o Luiso Gatillo). Armas: Pistolita (1), Revólver (2), Cañón largo (3), Carabina (4), Rifle (5).
 - Con 0 vidas se puede jugar un Trago para salvarse (no con solo 2 jugadores vivos). Recompensa de 3 cartas por matar a un Forajido; el Sheriff que mata a un Ayudante pierde todas sus cartas.
 - **Bots:** deducen bandos con lo que es público (quién dispara al Sheriff, quién ataca a sospechosos) y juegan según su rol, sin ver las cartas ni los roles ocultos.
 
 ## Equilibrio (bots Difíciles, 600 partidas con `node tests/balance.mjs`)
 
-| Jugadores | Sheriff | Forajidos | Renegado |
+| Jugadores | Sheriff | Forajidos | Lobo solitario |
 |---|---|---|---|
 | 4 | 26 | 78 | 46 |
 | 5 | 99 | 40 | 11 |
 | 6 | 52 | 90 | 8 |
 | 7 | 71 | 72 | 7 |
 
-Con 4 y 6 jugadores (menos Ayudantes) ganan sobre todo los Forajidos; con 5 y 7 el Sheriff está más igualado. El Renegado protege al Sheriff hasta quedarse a solas con él (función `afinidad` de `bot.js`).
+Con 4 y 6 jugadores (menos Ayudantes) ganan sobre todo los Forajidos; con 5 y 7 el Sheriff está más igualado. El Lobo solitario protege al Sheriff hasta quedarse a solas con él (función `afinidad` de `bot.js`).
 
 ## 🗣️ Voces
 
@@ -109,7 +109,7 @@ python tools/generar_musica.py
 Retratos de personajes y dibujos de cartas en estilo acuarela y tinta de novela del Oeste. El juego lee `assets/img/lista.json` y usa la ilustración si existe; si no, el emoji de respaldo.
 
 - Hechas las 39 con Canva: 16 retratos, 22 cartas y el reverso (originales en `..\ilustraciones_originales`).
-- El filtro de Canva bloquea armas de fuego y bebidas alcohólicas: las 5 armas son pistolas de dardos de juguete, el Trago es un zumo de naranja y el Disparo es un fogonazo sin arma.
+- El filtro de Canva bloquea armas de fuego y bebidas alcohólicas: las 5 armas son pistolas de dardos de juguete, el Trago es un zumo de naranja y el PiumPium es un fogonazo sin arma.
 - Para rehacer alguna (también con el encargo de `tools/prompt_ilustraciones_chatgpt.md`), guárdala en `ilustraciones_originales` con su nombre y ejecuta:
 
 ```powershell

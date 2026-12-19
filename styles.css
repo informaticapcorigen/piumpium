@@ -1,5 +1,5 @@
 /* ============================================================================
- * styles.css — Forajidos del Oeste (mobile-first, vertical 360–430px)
+ * styles.css — PiumPium (mobile-first, vertical 360–430px)
  * ========================================================================== */
 :root {
   --madera: #24150d;
@@ -42,7 +42,7 @@ small { display: block; font-weight: 400; opacity: .8; margin-top: 4px; font-siz
   background: radial-gradient(circle at 50% 0%, #4d3020, var(--madera) 70%); }
 .inicio-caja { width: 100%; background: var(--perg); border: 3px solid var(--oro); border-radius: 16px; padding: 18px 16px; box-shadow: 0 6px 24px #000a; }
 .titulo { margin: 0 0 4px; text-align: center; font-size: 34px; line-height: 1; letter-spacing: 1px; color: #5a2d0c; text-shadow: 0 1px 0 #fff8; }
-.titulo span { font-size: 42px; color: var(--rojo); font-style: italic; }
+.titulo span { font-size: 52px; color: var(--rojo); font-style: italic; }
 .sub { text-align: center; margin: 4px 0 10px; font-size: 14px; opacity: .85; }
 .campo { display: block; margin: 12px 0; font-weight: 700; font-size: 14px; }
 .campo input { display: block; width: 100%; margin-top: 6px; }

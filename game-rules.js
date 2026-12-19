@@ -1,5 +1,5 @@
 /* ============================================================================
- * game-rules.js — Reglas puras de "Forajidos del Oeste" (sin DOM ni red)
+ * game-rules.js — Reglas puras de "PiumPium" (sin DOM ni red)
  * ----------------------------------------------------------------------------
  * El estado es JSON puro. aplicar(estado, accion, asiento) lo MUTA y lo devuelve
  * (la red hace JSON.parse antes y JSON.stringify después). Lanza ReglaError con
@@ -7,9 +7,9 @@
  *
  * Pila de decisiones pendientes: s.cola (la última es la activa).
  *   continuar  (auto)  pasos del inicio de turno: dinamita → calabozo → robo
- *   inicio             el jugador elige de dónde roba (Chuy, Pedro) o qué devuelve (Kit)
+ *   inicio             el jugador elige de dónde roba (Chuy Manolarga, Don Rancho) o qué devuelve (Tomás Lupa)
  *   ataque             un disparo / ráfaga / emboscada espera respuesta del objetivo
- *   duelo              duelo en curso (actor = a quién le toca descartar un Disparo)
+ *   duelo              duelo en curso (actor = a quién le toca descartar un PiumPium)
  *   emporio            elección de cartas del almacén
  *   salvar             alguien con 0 vidas puede jugar Tragos para sobrevivir
  *   descartar          descarte al final del turno (límite de mano = vidas)
@@ -21,10 +21,10 @@ const err = (m) => { throw new ReglaError(m); };
 
 /* ------------------------------------------------------------------ datos */
 export const ROLES = {
-  sheriff:  { n: 'Sheriff',  e: '⭐', d: 'Sobrevive y elimina a forajidos y renegado.' },
+  sheriff:  { n: 'Sheriff',  e: '⭐', d: 'Sobrevive y elimina a los forajidos y al Lobo solitario.' },
   ayudante: { n: 'Ayudante', e: '🤠', d: 'Protege al Sheriff.' },
   forajido: { n: 'Forajido', e: '💀', d: 'Mata al Sheriff.' },
-  renegado: { n: 'Renegado', e: '🐍', d: 'Sé el último en pie (mata al Sheriff el último).' },
+  renegado: { n: 'Lobo solitario', e: '🐺', d: 'Sé el último en pie (mata al Sheriff el último).' },
 };
 const PLAN_ROLES = {
   4: ['sheriff', 'renegado', 'forajido', 'forajido'],
@@ -48,8 +48,8 @@ export const colorHex = (id) => (COLORES.find((c) => c.id === id) || COLORES[0])
 
 /* k: 'm' = marrón (se juega y se descarta), 'a' = azul (se queda en la mesa) */
 export const CARTAS = {
-  disparo:       { n: 'Disparo',     e: '💥', k: 'm', d: 'Dispara a un jugador a tu alcance. Solo uno por turno.' },
-  esquiva:       { n: 'Esquiva',     e: '🛡️', k: 'm', d: 'Cancela un Disparo recibido.' },
+  disparo:       { n: 'PiumPium',    e: '💥', k: 'm', d: 'Dispara a un jugador a tu alcance. Solo uno por turno.' },
+  esquiva:       { n: 'Esquiva',     e: '🛡️', k: 'm', d: 'Cancela un PiumPium recibido.' },
   cerveza:       { n: 'Trago',       e: '🍺', k: 'm', d: 'Recuperas 1 vida. También sirve para salvarte con 0 vidas. No funciona con 2 jugadores vivos.' },
   saloon:        { n: 'Taberna',     e: '🥃', k: 'm', d: 'Todos los jugadores vivos recuperan 1 vida.' },
   diligencia:    { n: 'Diligencia',  e: '🐴', k: 'm', d: 'Robas 2 cartas.' },
@@ -57,19 +57,19 @@ export const CARTAS = {
   emporio:       { n: 'Almacén',     e: '🏪', k: 'm', d: 'Se descubren tantas cartas como jugadores y cada uno elige una, empezando por ti.' },
   panico:        { n: 'Sobresalto',  e: '😱', k: 'm', d: 'Robas una carta (de su mano al azar o de su mesa) a un jugador a distancia 1.' },
   desarme:       { n: 'Desarme',     e: '🔨', k: 'm', d: 'Un jugador a cualquier distancia descarta una carta (mano al azar o mesa).' },
-  duelo:         { n: 'Duelo',       e: '⚔️', k: 'm', d: 'Tu rival y tú descartáis Disparos por turnos; quien no pueda pierde 1 vida.' },
-  indios:        { n: 'Emboscada',   e: '🏹', k: 'm', d: 'Todos los demás descartan un Disparo o pierden 1 vida.' },
+  duelo:         { n: 'Duelo',       e: '⚔️', k: 'm', d: 'Tu rival y tú descartáis PiumPiums por turnos; quien no pueda pierde 1 vida.' },
+  indios:        { n: 'Emboscada',   e: '🏹', k: 'm', d: 'Todos los demás descartan un PiumPium o pierden 1 vida.' },
   ametralladora: { n: 'Ráfaga',      e: '🔫', k: 'm', d: 'Todos los demás descartan una Esquiva o pierden 1 vida.' },
   carcel:        { n: 'Calabozo',    e: '⛓️', k: 'a', d: 'Se pone sobre otro jugador (no el Sheriff). Al empezar su turno saca carta: si no es corazón, pierde el turno.' },
   dinamita:      { n: 'Dinamita',    e: '🧨', k: 'a', d: 'Al empezar tu turno saca carta: pica 2-9 explota (3 de daño); si no, pasa al siguiente jugador.' },
   barril:        { n: 'Barril',      e: '🛢️', k: 'a', d: 'Cuando te disparan, saca carta: si es corazón, esquivas.' },
   mira:          { n: 'Mira',        e: '🔭', k: 'a', d: 'Ves a los demás a 1 de distancia menos.' },
   mustang:       { n: 'Caballo',     e: '🐎', k: 'a', d: 'Los demás te ven a 1 de distancia más.' },
-  volcanica:     { n: 'Pistola Volcánica', e: '🔫', k: 'a', arma: 1, d: 'Alcance 1. Puedes jugar todos los Disparos que quieras.' },
-  schofield:     { n: 'Colt',        e: '🔫', k: 'a', arma: 2, d: 'Alcance 2.' },
-  remington:     { n: 'Remington',   e: '🔫', k: 'a', arma: 3, d: 'Alcance 3.' },
+  volcanica:     { n: 'Pistolita',   e: '🔫', k: 'a', arma: 1, d: 'Alcance 1. Puedes jugar todos los PiumPiums que quieras.' },
+  schofield:     { n: 'Revólver',    e: '🔫', k: 'a', arma: 2, d: 'Alcance 2.' },
+  remington:     { n: 'Cañón largo', e: '🔫', k: 'a', arma: 3, d: 'Alcance 3.' },
   carabina:      { n: 'Carabina',    e: '🔫', k: 'a', arma: 4, d: 'Alcance 4.' },
-  winchester:    { n: 'Winchester',  e: '🔫', k: 'a', arma: 5, d: 'Alcance 5.' },
+  winchester:    { n: 'Rifle',       e: '🔫', k: 'a', arma: 5, d: 'Alcance 5.' },
 };
 const COMPOSICION = {
   disparo: 25, esquiva: 12, cerveza: 6, saloon: 1, diligencia: 2, tren: 1, emporio: 2, panico: 4, desarme: 4,
@@ -84,20 +84,20 @@ export const esRoja = (c) => c.s === '♥' || c.s === '♦';
 export const PERSONAJES = {
   tuerto:    { n: 'El Tuerto',      v: 4, e: '🏴‍☠️', d: 'Roba una carta cada vez que pierde una vida.' },
   crupier:   { n: 'La Crupier',     v: 4, e: '🃏', d: 'Al robar enseña la 2.ª carta; si es roja (♥ ♦) roba una más.' },
-  calamidad: { n: 'Calamidad',      v: 4, e: '🤠', d: 'Puede usar Disparos como Esquivas y Esquivas como Disparos.' },
+  calamidad: { n: 'Juana Pólvora',  v: 4, e: '🤠', d: 'Puede usar PiumPiums como Esquivas y Esquivas como PiumPiums.' },
   forastero: { n: 'El Forastero',   v: 3, e: '🥷', d: 'Cuando un jugador le hiere, le roba una carta de la mano.' },
-  chuy:      { n: 'Chuy Jones',     v: 4, e: '🧔', d: 'Puede robar la 1.ª carta de la mano de otro jugador.' },
-  jordan:    { n: 'Jordán',         v: 3, e: '🧙', d: 'Tiene un Barril permanente (además de los que juegue).' },
-  kit:       { n: 'Kit Carlos',     v: 4, e: '🕵️', d: 'Roba 3 cartas y devuelve 1 encima del mazo.' },
-  suertudo:  { n: 'Suertudo',       v: 4, e: '🍀', d: 'En cada «sacar carta» saca 2 y elige la mejor.' },
-  pablo:     { n: 'Pablo Regreso',  v: 4, e: '🏃', d: 'Los demás le ven a 1 de distancia más.' },
-  pedro:     { n: 'Pedro Ramírez',  v: 4, e: '🧑‍🌾', d: 'Puede robar la 1.ª carta del descarte.' },
-  rosa:      { n: 'Rosa Dolan',     v: 4, e: '👩‍🎤', d: 'Ve a los demás a 1 de distancia menos.' },
-  sid:       { n: 'Sid Ketchup',    v: 4, e: '🧑‍⚕️', d: 'Descarta 2 cartas para recuperar 1 vida (cuando quiera).' },
-  maton:     { n: 'El Matón',       v: 4, e: '🦹', d: 'Sus Disparos necesitan 2 Esquivas para fallar.' },
-  susana:    { n: 'Susana',         v: 4, e: '👩‍🦰', d: 'Si se queda sin cartas en la mano, roba 1.' },
-  buitre:    { n: 'Buitre Sam',     v: 4, e: '🦅', d: 'Se queda con las cartas de los jugadores eliminados.' },
-  willy:     { n: 'Willy el Chaval', v: 4, e: '👦', d: 'Puede jugar todos los Disparos que quiera.' },
+  chuy:      { n: 'Chuy Manolarga',     v: 4, e: '🧔', d: 'Puede robar la 1.ª carta de la mano de otro jugador.' },
+  jordan:    { n: 'Abuelo Tonel',         v: 3, e: '🧙', d: 'Tiene un Barril permanente (además de los que juegue).' },
+  kit:       { n: 'Tomás Lupa',     v: 4, e: '🕵️', d: 'Roba 3 cartas y devuelve 1 encima del mazo.' },
+  suertudo:  { n: 'Álvaro Trébol',       v: 4, e: '🍀', d: 'En cada «sacar carta» saca 2 y elige la mejor.' },
+  pablo:     { n: 'Pancho Escurridizo',  v: 4, e: '🏃', d: 'Los demás le ven a 1 de distancia más.' },
+  pedro:     { n: 'Don Rancho',  v: 4, e: '🧑‍🌾', d: 'Puede robar la 1.ª carta del descarte.' },
+  rosa:      { n: 'Rosa Catalejo',     v: 4, e: '👩‍🎤', d: 'Ve a los demás a 1 de distancia menos.' },
+  sid:       { n: 'Doc Jarabe',    v: 4, e: '🧑‍⚕️', d: 'Descarta 2 cartas para recuperar 1 vida (cuando quiera).' },
+  maton:     { n: 'Toro Malacara',  v: 4, e: '🦹', d: 'Sus PiumPiums necesitan 2 Esquivas para fallar.' },
+  susana:    { n: 'Lola Bolsillos',         v: 4, e: '👩‍🦰', d: 'Si se queda sin cartas en la mano, roba 1.' },
+  buitre:    { n: 'Enterrador Cuervo',     v: 4, e: '🦅', d: 'Se queda con las cartas de los jugadores eliminados.' },
+  willy:     { n: 'Luiso Gatillo',  v: 4, e: '👦', d: 'Puede jugar todos los PiumPiums que quiera.' },
 };
 
 /* --------------------------------------------------------------- utilidades */
@@ -225,7 +225,7 @@ function siguienteTurno(s) {
   iniciarTurno(s);
 }
 
-/** Saca una carta del mazo al descarte (2 para el Suertudo, que elige la mejor). Devuelve {ok, carta}. */
+/** Saca una carta del mazo al descarte (2 para Álvaro Trébol, que elige la mejor). Devuelve {ok, carta}. */
 function sacarCarta(s, seat, pred, para) {
   const j = s.jugadores[seat];
   const cs = sacarDelMazo(s, j.pers === 'suertudo' ? 2 : 1);
@@ -354,7 +354,7 @@ function morir(s, seat, causante) {
   if (seat === s.turno) siguienteTurno(s);
   else s.cola = s.cola.filter((p) => p.actor !== seat || p.tipo === 'continuar');
 }
-export const nombreBando = (g) => ({ sheriff: 'el Sheriff y sus ayudantes', forajidos: 'los Forajidos', renegado: 'el Renegado' }[g] || g);
+export const nombreBando = (g) => ({ sheriff: 'el Sheriff y sus ayudantes', forajidos: 'los Forajidos', renegado: 'el Lobo solitario' }[g] || g);
 
 /** Registro público de quién ataca a quién: lo usan los bots para deducir roles. */
 function hostil(s, a, t) {
@@ -403,7 +403,7 @@ export function puedeJugar(s, seat, carta) {
   if (necesitaObjetivo(s, seat, carta)) {
     const ob = objetivosValidos(s, seat, carta);
     if (!ob.length) {
-      if (t === 'disparo' && s.bangs >= 1 && !sinLimiteDisparos(s, seat)) return { ok: false, motivo: 'Solo un Disparo por turno' };
+      if (t === 'disparo' && s.bangs >= 1 && !sinLimiteDisparos(s, seat)) return { ok: false, motivo: 'Solo un PiumPium por turno' };
       return { ok: false, motivo: t === 'disparo' ? 'Nadie a tu alcance' : t === 'panico' ? 'Nadie a distancia 1' : 'No hay objetivos válidos' };
     }
     return { ok: true, objetivos: ob };
@@ -454,7 +454,7 @@ function jugar(s, seat, acc) {
   const pj = puedeJugar(s, seat, carta);
   if (!pj.ok) err(pj.motivo);
   let t = carta.t;
-  if (t === 'esquiva') t = 'disparo'; // Calamidad (ya validado)
+  if (t === 'esquiva') t = 'disparo'; // Juana Pólvora (ya validado)
   const obj = acc.objetivo;
   if (necesitaObjetivo(s, seat, carta) && !pj.objetivos.includes(obj)) err('Ese objetivo no es válido');
   const gastar = () => { s.descarte.push(quitarDeMano(s, j, carta.i)); };
@@ -513,7 +513,7 @@ function jugar(s, seat, acc) {
       gastar();
       const orden = vivosDesde(s, (seat + 1) % s.jugadores.length).filter((i) => i !== seat);
       const clase = t === 'indios' ? 'indios' : 'ametralladora';
-      log(s, t === 'indios' ? `${j.nombre} lanza una emboscada: todos descartan un Disparo o pierden 1 vida.` : `${j.nombre} abre fuego a todos: descartad una Esquiva o perded 1 vida.`);
+      log(s, t === 'indios' ? `${j.nombre} lanza una emboscada: todos descartan un PiumPium o pierden 1 vida.` : `${j.nombre} abre fuego a todos: descartad una Esquiva o perded 1 vida.`);
       sfx(s, 'disparo'); voz(s, t === 'indios' ? 'emboscada' : 'rafaga');
       const p = { tipo: 'ataque', clase, origen: seat, objetivo: orden[0], actor: orden[0], cola: orden.slice(1), necesita: 1, bar: 0 };
       s.cola.push(p);
@@ -558,7 +558,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
   const j = s.jugadores[seat];
   if (!j.vivo) err('Estás eliminado');
 
-  // Habilidad de Sid: se puede usar siempre que te toque decidir
+  // Habilidad de Doc Jarabe: se puede usar siempre que te toque decidir
   if (acc.t === 'sid') {
     if (j.pers !== 'sid') err('No tienes esa habilidad');
     const ids = (acc.cartas || []).slice(0, 2);
@@ -584,9 +584,9 @@ export function aplicar(estado, acc, seat, rng = _rng) {
     if (acc.t === 'recibir') resolverAtaque(s, top, true);
     else if (acc.t === 'responder') {
       const ok = cartasDeRespuesta(s, seat).find((c) => c.i === acc.carta);
-      if (!ok) err(top.clase === 'indios' ? 'Necesitas descartar un Disparo' : 'Necesitas una Esquiva');
+      if (!ok) err(top.clase === 'indios' ? 'Necesitas descartar un PiumPium' : 'Necesitas una Esquiva');
       s.descarte.push(quitarDeMano(s, j, ok.i));
-      if (top.clase === 'indios') { log(s, `${j.nombre} descarta un Disparo y se libra.`); resolverAtaque(s, top, false); }
+      if (top.clase === 'indios') { log(s, `${j.nombre} descarta un PiumPium y se libra.`); resolverAtaque(s, top, false); }
       else {
         top.necesita--;
         log(s, `${j.nombre} esquiva${top.necesita > 0 ? ` (aún necesita ${top.necesita} más)` : ''}.`); voz(s, alAzar('esquiva', 'esquiva_2'));
@@ -606,7 +606,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
       herir(s, perdedor, 1, otro);
     } else if (acc.t === 'responder') {
       const ok = cartasDeRespuesta(s, seat).find((c) => c.i === acc.carta);
-      if (!ok) err('Necesitas descartar un Disparo');
+      if (!ok) err('Necesitas descartar un PiumPium');
       s.descarte.push(quitarDeMano(s, j, ok.i));
       log(s, `${j.nombre} responde en el duelo.`); sfx(s, 'disparo');
       top.actor = seat === top.objetivo ? top.origen : top.objetivo;
@@ -673,8 +673,8 @@ export function descripcionPendiente(s) {
   if (!top) return `Turno de ${nombre(s, s.turno)}`;
   const a = nombre(s, top.actor);
   switch (top.tipo) {
-    case 'ataque': return top.clase === 'indios' ? `${a} debe descartar un Disparo` : `${a} es atacado: ¿Esquiva?`;
-    case 'duelo': return `Duelo: ${a} debe descartar un Disparo`;
+    case 'ataque': return top.clase === 'indios' ? `${a} debe descartar un PiumPium` : `${a} es atacado: ¿Esquiva?`;
+    case 'duelo': return `Duelo: ${a} debe descartar un PiumPium`;
     case 'emporio': return `Almacén: elige ${a}`;
     case 'salvar': return `${a} está a punto de morir`;
     case 'inicio': return `${a} elige cómo robar`;

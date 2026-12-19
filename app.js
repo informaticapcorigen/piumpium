@@ -1,5 +1,5 @@
 /* ============================================================================
- * app.js — Interfaz y flujo de "Forajidos del Oeste"
+ * app.js — Interfaz y flujo de "PiumPium"
  * ========================================================================== */
 import * as N from './network.js';
 import * as R from './game-rules.js';
@@ -167,7 +167,7 @@ function pintarLobby() {
   pantalla('lobby');
   $('lobby-codigo').textContent = code;
   const url = location.origin + location.pathname + '?sala=' + code;
-  $('btn-whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent('¡Únete a mi partida de Forajidos del Oeste! ' + url);
+  $('btn-whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent('¡Únete a mi partida de PiumPium! ' + url);
   const js = Object.entries(sala.jugadores).sort((a, b) => a[1].t - b[1].t);
   const cont = $('lobby-jugadores'); cont.innerHTML = '';
   js.forEach(([id, j]) => {
@@ -289,6 +289,8 @@ function calcularVista(s) {
   if (loc.length === 1) { vista = loc[0]; return; }
   const actor = R.quienActua(s);
   const quiere = actor != null && loc.includes(actor) ? actor : (loc.includes(vista) ? vista : loc[0]);
+  // Partida terminada: no hay relevo, se enseña directamente (al recargar, `vista` aún no apunta a nadie)
+  if (s.ganador) { vista = quiere; relevo = null; return; }
   if (quiere !== vista) {
     if (relevo !== quiere) relevo = quiere;
   } else relevo = null;
@@ -402,7 +404,7 @@ function pintarPanel(s, ctx) {
       break;
     }
     case 'ataque': {
-      const co = yoJ.pers === 'calamidad' ? 'Esquiva o Disparo' : top.clase === 'indios' ? 'Disparo' : 'Esquiva';
+      const co = yoJ.pers === 'calamidad' ? 'Esquiva o PiumPium' : top.clase === 'indios' ? 'PiumPium' : 'Esquiva';
       const tit = top.clase === 'disparo' ? `💥 ${nom(top.origen)} te dispara` : top.clase === 'indios' ? `🏹 ${nom(top.origen)} lanza una emboscada` : `🔫 ${nom(top.origen)} abre fuego a todos`;
       ins.innerHTML = `${tit}.<br>Toca una <b>${co}</b> para librarte` + (top.necesita > 1 ? ` (necesitas <b>${top.necesita}</b>)` : '') + '.';
       if (R.barrilesDisponibles(s, vista) > 0) btn('🛢️ Usar Barril', () => enviar({ t: 'barril' }));
@@ -411,7 +413,7 @@ function pintarPanel(s, ctx) {
     }
     case 'duelo': {
       const otro = top.actor === top.objetivo ? top.origen : top.objetivo;
-      ins.innerHTML = `⚔️ Duelo contra ${nom(otro)}.<br>Descarta un <b>Disparo</b>${yoJ.pers === 'calamidad' ? ' (o una Esquiva)' : ''} o pierdes 1 vida.`;
+      ins.innerHTML = `⚔️ Duelo contra ${nom(otro)}.<br>Descarta un <b>PiumPium</b>${yoJ.pers === 'calamidad' ? ' (o una Esquiva)' : ''} o pierdes 1 vida.`;
       btn('Rendirme (−1 vida)', () => enviar({ t: 'recibir' }), 'peligro'); sidBtn();
       break;
     }
@@ -430,17 +432,17 @@ function pintarPanel(s, ctx) {
     }
     case 'inicio': {
       if (top.modo === 'chuy') {
-        ins.innerHTML = `🧔 <b>Chuy:</b> roba tu primera carta de la mano de otro jugador o del mazo.`;
+        ins.innerHTML = `🧔 <b>${PERSONAJES.chuy.n}:</b> roba tu primera carta de la mano de otro jugador o del mazo.`;
         btn('🂠 Del mazo', () => enviar({ t: 'inicio', de: 'mazo' }), 'primario');
         s.jugadores.forEach((j, i) => { if (i !== vista && j.vivo && j.mano.length) btn(`Robar a ${esc(j.nombre)} (${j.mano.length})`, () => enviar({ t: 'inicio', de: i })); });
       } else if (top.modo === 'pedro') {
         const c = s.descarte[s.descarte.length - 1];
-        ins.innerHTML = `🧑‍🌾 <b>Pedro:</b> puedes coger la carta superior del descarte.`;
+        ins.innerHTML = `🧑‍🌾 <b>${PERSONAJES.pedro.n}:</b> puedes coger la carta superior del descarte.`;
         if (c) btn(`♻️ Descarte: ${esc(CARTAS[c.t].n)} ${R.rangoTxt(c.r)}${c.s}`, () => enviar({ t: 'inicio', de: 'descarte' }), 'primario');
         btn('🂠 Del mazo', () => enviar({ t: 'inicio', de: 'mazo' }));
       } else {
         const c = sel && yoJ.mano.find((x) => x.i === sel.carta);
-        ins.innerHTML = `🕵️ <b>Kit:</b> has robado 3. Elige una de las resaltadas para devolver al mazo.` + (c ? `<br>Seleccionada: ${esc(CARTAS[c.t].n)}` : '');
+        ins.innerHTML = `🕵️ <b>${PERSONAJES.kit.n}:</b> has robado 3. Elige una de las resaltadas para devolver al mazo.` + (c ? `<br>Seleccionada: ${esc(CARTAS[c.t].n)}` : '');
         if (c) btn('↩ Devolver al mazo', () => enviar({ t: 'inicio', devolver: c.i }), 'primario');
       }
       break;
@@ -499,7 +501,7 @@ function abrirSid() {
   const s = sala.juego; const m = s.jugadores[vista].mano;
   const elegidas = new Set();
   const pintar = () => {
-    modal(`<h2>🧑‍⚕️ Sid Ketchup</h2><p>Descarta 2 cartas para recuperar 1 vida.</p><div class="fila-cartas">${m.map((c) => cartaHTML(c, elegidas.has(c.i) ? 'sel' : '')).join('')}</div>
+    modal(`<h2>🧑‍⚕️ ${PERSONAJES.sid.n}</h2><p>Descarta 2 cartas para recuperar 1 vida.</p><div class="fila-cartas">${m.map((c) => cartaHTML(c, elegidas.has(c.i) ? 'sel' : '')).join('')}</div>
       <div class="fila-btn"><button class="btn primario" id="m-ok" ${elegidas.size === 2 ? '' : 'disabled'}>Descartar y curar</button><button class="btn" id="m-cancel">Cancelar</button></div>`);
     $('modal').querySelectorAll('.carta').forEach((el) => { el.onclick = () => { const id = +el.dataset.i; if (elegidas.has(id)) elegidas.delete(id); else if (elegidas.size < 2) elegidas.add(id); pintar(); }; });
     $('m-cancel').onclick = cerrarModal;
@@ -573,14 +575,14 @@ function mostrarAyuda() {
   const cartas = Object.entries(CARTAS).filter(([t]) => !CARTAS[t].arma).map(([, d]) => `<li>${d.e} <b>${esc(d.n)}</b>: ${esc(d.d)}</li>`).join('');
   modal(`<h2>❓ Cómo se juega</h2>
     <p>Cada jugador recibe en secreto un <b>rol</b>. Solo el Sheriff ⭐ es público.</p>
-    <ul><li>⭐ <b>Sheriff</b>: sobrevive y elimina a forajidos y renegado.</li><li>🤠 <b>Ayudante</b>: protege al Sheriff.</li><li>💀 <b>Forajido</b>: mata al Sheriff.</li><li>🐍 <b>Renegado</b>: debe quedar el último en pie (primero ayuda al Sheriff y después lo elimina).</li></ul>
+    <ul><li>⭐ <b>Sheriff</b>: sobrevive y elimina a los forajidos y al Lobo solitario.</li><li>🤠 <b>Ayudante</b>: protege al Sheriff.</li><li>💀 <b>Forajido</b>: mata al Sheriff.</li><li>🐺 <b>Lobo solitario</b>: debe quedar el último en pie (primero ayuda al Sheriff y después lo elimina).</li></ul>
     <h3>Tu turno</h3>
-    <ul><li>Se roban 2 cartas (y se resuelven antes la Dinamita y el Calabozo si los tienes).</li><li>Juega las cartas que quieras. Solo <b>un Disparo</b> por turno (salvo Pistola Volcánica o Willy).</li><li>Al terminar, descarta hasta tener tantas cartas como <b>vidas</b>.</li></ul>
+    <ul><li>Se roban 2 cartas (y se resuelven antes la Dinamita y el Calabozo si los tienes).</li><li>Juega las cartas que quieras. Solo <b>un PiumPium</b> por turno (salvo con la Pistolita o Luiso Gatillo).</li><li>Al terminar, descarta hasta tener tantas cartas como <b>vidas</b>.</li></ul>
     <h3>Distancias</h3>
     <p>Los jugadores forman un círculo. La distancia es el camino más corto entre vosotros (los eliminados no cuentan). Tu <b>alcance</b> es 1 de base y lo mejoran las armas; la <b>Mira</b> y el <b>Caballo</b> modifican la distancia. El número 📏 de cada jugador es su distancia hasta ti (verde = a tu alcance).</p>
     <h3>Consejos de manejo</h3>
     <ul><li>Toca una carta para seleccionarla: verás su descripción. Si necesita objetivo, toca al jugador resaltado.</li><li>Cuando te ataquen, toca la carta de respuesta resaltada (o usa el botón de Barril / recibir daño).</li><li>Toca a un jugador para ver su personaje, mesa y distancia.</li></ul>
-    <h3>Cartas</h3><ul>${cartas}<li>🔫 <b>Armas</b>: Pistola Volcánica (alcance 1, Disparos ilimitados), Colt (2), Remington (3), Carabina (4), Winchester (5).</li></ul>
+    <h3>Cartas</h3><ul>${cartas}<li>🔫 <b>Armas</b>: Pistolita (alcance 1, PiumPiums ilimitados), Revólver (2), Cañón largo (3), Carabina (4), Rifle (5).</li></ul>
     <h3>Eliminaciones</h3><ul><li>Matar a un <b>Forajido</b>: robas 3 cartas.</li><li>Si el Sheriff mata a un <b>Ayudante</b>: descarta todas sus cartas.</li><li>Con 0 vidas puedes jugar un <b>Trago</b> 🍺 para salvarte (no sirve con solo 2 jugadores vivos).</li></ul>
     <div class="fila-btn"><button class="btn primario" id="m-ok">Entendido</button></div>`);
   $('m-ok').onclick = cerrarModal;

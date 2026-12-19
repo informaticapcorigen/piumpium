@@ -1,5 +1,5 @@
 /* ============================================================================
- * bot.js — Jugador automático de "Forajidos del Oeste"
+ * bot.js — Jugador automático de "PiumPium"
  * ----------------------------------------------------------------------------
  * decidir(estado, asiento) devuelve UNA acción legal (la misma forma que las de
  * game-rules.js) o null si ese bot no tiene nada que hacer ahora.
@@ -184,7 +184,7 @@ function turno(s, seat) {
     return jugar(c, { objetivo: tgt, sobre });
   }
 
-  // 8) Duelo / Disparo
+  // 8) Duelo / PiumPium
   const due = tiene('duelo');
   if (due && ok(due).ok) {
     const ob = ok(due).objetivos.filter((i) => esEnemigo(s, seat, i) || interes(s, seat, i) > 1);
@@ -202,7 +202,7 @@ function turno(s, seat) {
     }
   }
 
-  // 9) Sid se cura descartando basura
+  // 9) Doc Jarabe se cura descartando basura
   if (j.pers === 'sid' && j.vidas < j.max && mano.length >= 4) {
     const bas = mano.slice().sort((a, b) => valor(a) - valor(b)).slice(0, 2);
     return { t: 'sid', cartas: bas.map((c) => c.i) };
