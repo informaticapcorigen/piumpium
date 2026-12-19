@@ -122,6 +122,9 @@ function pintarInicio() {
   $('btn-musica-inicio').textContent = '🎵 Música: ' + (musicaActiva() ? 'activada' : 'desactivada');
   const av = $('aviso-modo');
   ['btn-crear', 'btn-unir', 'in-codigo'].forEach((id) => { $(id).disabled = !N.firebaseActivo(); });
+  // Con amigos es la forma buena de jugar; sin conexión, los bots pasan a ser la opción principal
+  $('btn-crear').classList.toggle('primario', N.firebaseActivo());
+  $('btn-solo').classList.toggle('primario', !N.firebaseActivo());
   if (!N.firebaseActivo()) {
     av.hidden = false;
     av.textContent = navigator.onLine === false
@@ -226,9 +229,63 @@ function alRecibir(v) {
   programarBot();
 }
 
+/* ------------------------------------------------------- reparto de personaje */
+// Al empezar, cada persona ve cómo le reparten su personaje y su rol (una vez por partida y asiento).
+const REP_KEY = 'fdo_reparto';
+let repartoAbierto = false;
+const idPartida = (s) => code + ':' + s.jugadores.map((j) => j.pers).join(',');
+function repartoPendiente(s) {
+  let r; try { r = JSON.parse(leerLS(REP_KEY) || 'null'); } catch { r = null; }
+  if (!r || r.id !== idPartida(s)) {
+    if (s.turnoN > 1 || s.ganador) return false;   // partida ya empezada antes: no se repite
+    r = { id: idPartida(s), vistos: [] }; guardarLS(REP_KEY, JSON.stringify(r));
+  }
+  return !r.vistos.includes(vista);
+}
+function marcarReparto(s) {
+  let r; try { r = JSON.parse(leerLS(REP_KEY) || 'null'); } catch { r = null; }
+  if (!r || r.id !== idPartida(s)) r = { id: idPartida(s), vistos: [] };
+  if (!r.vistos.includes(vista)) r.vistos.push(vista);
+  guardarLS(REP_KEY, JSON.stringify(r));
+}
+function mostrarReparto(s) {
+  repartoAbierto = true; clearTimeout(botTimer);
+  const j = s.jugadores[vista], p = PERSONAJES[j.pers], rol = ROLES[j.rol];
+  const iSh = s.jugadores.findIndex((x) => x.rol === 'sheriff'), sh = s.jugadores[iSh];
+  const el = $('reparto'), txt = $('rp-texto'), ok = $('rp-ok');
+  const dorso = ART.has('dorso') ? `background-image:url(${artURL('dorso')})` : '';
+  el.querySelectorAll('.dorso').forEach((d) => { d.style.cssText = dorso; });
+  el.querySelector('#rp-pers .frente').innerHTML = `${retrato(j.pers, 'rp-ret')}<b>${esc(p.n)}</b><span class="rp-vidas">${'❤️'.repeat(j.max)}</span><small>${esc(p.d)}</small>`;
+  el.querySelector('#rp-rol .frente').innerHTML = `<span class="rp-rol-e">${rol.e}</span><b>${esc(rol.n)}</b><small>${esc(rol.d)}</small>`;
+  el.querySelector('#rp-rol').classList.toggle('sheriff', j.rol === 'sheriff');
+  el.classList.remove('girar1', 'girar2', 'listo', 'sale');
+  txt.innerHTML = ''; ok.hidden = true;
+  el.hidden = false;
+  void el.offsetWidth; el.classList.add('entra');
+  const pasos = [];
+  const fin = () => {
+    pasos.forEach(clearTimeout);
+    el.classList.add('girar1', 'girar2', 'listo');
+    const secreto = j.rol === 'sheriff' ? 'Todo el pueblo sabe que eres el Sheriff: los forajidos irán a por ti.' : 'Tu rol es <b>secreto</b>: que nadie vea la pantalla.';
+    const quien = j.rol === 'sheriff' ? '' : `<div class="rp-sh">${retrato(sh.pers)} <span>⭐ El Sheriff es <b>${esc(sh.nombre)}</b> (${esc(PERSONAJES[sh.pers].n)})</span></div>`;
+    txt.innerHTML = `<p>${secreto}</p>${quien}`;
+    ok.hidden = false;
+  };
+  pasos.push(setTimeout(() => { el.classList.add('girar1'); sonar('equipo'); }, 1100));
+  pasos.push(setTimeout(() => { el.classList.add('girar2'); sonar(j.rol === 'sheriff' ? 'cura' : 'duelo'); }, 2300));
+  pasos.push(setTimeout(fin, 3100));
+  el.onclick = (e) => { if (e.target !== ok && !el.classList.contains('listo')) fin(); };
+  ok.onclick = () => {
+    marcarReparto(s);
+    el.classList.add('sale');
+    setTimeout(() => { el.hidden = true; el.classList.remove('entra', 'sale'); repartoAbierto = false; programarBot(); }, 450);
+  };
+}
+
 /* ----------------------------------------------------------------------- bots */
 function programarBot() {
   clearTimeout(botTimer);
+  if (repartoAbierto) return;
   if (!esHost() || !sala || sala.fase !== 'juego') return;
   const s = sala.juego;
   if (s.ganador) return;
@@ -266,19 +323,26 @@ function cartaHTML(c, cls = '', extra = '') {
   const arma = d.arma ? `<div class="rg">alcance ${d.arma}</div>` : '';
   return `<div class="carta k-${d.k} ${cls}" data-i="${c.i}" ${extra}><div class="esq"><b>${R.rangoTxt(c.r)}</b><span class="${R.esRoja(c) ? 'rojo' : ''}">${c.s}</span></div>${ART.has('carta_' + c.t) ? `<div class="arte" style="background-image:url(${artURL('carta_' + c.t)})"></div>` : `<div class="ico">${d.e}</div>`}<div class="nom">${esc(d.n)}</div>${arma}</div>`;
 }
-function tileHTML(s, i, { yo = false, objetivos = [], actor }) {
+// Asientos alrededor de la mesa ovalada (centro de cada ficha en % del tapete), según cuántos rivales hay.
+// Tú estás abajo; el siguiente en el orden de la mesa se sienta a tu izquierda y se sigue en el sentido de las agujas del reloj.
+const ASIENTOS = {
+  1: { h: 190, p: [[50, 24]] },
+  2: { h: 210, p: [[22, 30], [78, 30]] },
+  3: { h: 270, p: [[17, 52], [50, 16], [83, 52]] },
+  4: { h: 300, p: [[17, 62], [30, 15], [70, 15], [83, 62]] },
+  5: { h: 340, p: [[17, 72], [17, 36], [50, 13], [83, 36], [83, 72]] },
+  6: { h: 350, p: [[17, 77], [17, 42], [35, 12], [65, 12], [83, 42], [83, 77]] },
+};
+function tileHTML(s, i, { objetivos = [], actor, pos }) {
   const j = s.jugadores[i], p = PERSONAJES[j.pers];
   const d = R.dist(s, vista, i), rango = R.alcance(s, vista);
-  const cls = ['tile', !j.vivo ? 'muerto' : '', i === s.turno && j.vivo ? 'activo' : '', i === actor && j.vivo && R.cima(s) ? 'actua' : '', objetivos.includes(i) ? 'objetivo' : ''].join(' ');
-  const rol = j.revelado || (yo) ? `<span class="rolb" title="${ROLES[j.rol].n}">${ROLES[j.rol].e}</span>` : '';
-  const info = yo || !s.jugadores[vista].vivo ? '' : `<span class="dist${d <= rango ? ' ok' : ''}" title="Distancia">📏${j.vivo ? d : '–'}</span>`;
-  const arma = j.mesa.find((c) => CARTAS[c.t].arma);
-  return `<button class="${cls}" data-i="${i}" style="--c:${R.colorHex(j.color)}">
-    <div class="nom">${esc(j.nombre)}${j.bot ? ' 🤖' : ''}</div>${rol}
-    <div class="pers">${retrato(j.pers)}<span>${esc(p.n)}</span></div>
+  const cls = ['tile asiento', !j.vivo ? 'muerto' : '', i === s.turno && j.vivo ? 'activo' : '', i === actor && j.vivo && R.cima(s) ? 'actua' : '', objetivos.includes(i) ? 'objetivo' : ''].join(' ');
+  const rol = j.revelado ? `<span class="rolb" title="${ROLES[j.rol].n}">${ROLES[j.rol].e}</span>` : '';
+  const info = !s.jugadores[vista].vivo ? '' : `<span class="dist${j.vivo && d <= rango ? ' ok' : ''}" title="Distancia hasta ti">📏${j.vivo ? d : '–'}</span>`;
+  return `<button class="${cls}" data-i="${i}" style="--c:${R.colorHex(j.color)};left:${pos[0]}%;top:${pos[1]}%">${rol}
+    <div class="cab">${retrato(j.pers)}<div class="txt"><div class="nom">${j.bot ? '🤖' : ''}${esc(j.bot ? j.nombre.replace(/^Bot\s+/i, '') : j.nombre)}</div><div class="pn">${esc(p.n)}</div></div></div>
     ${vidasHTML(j)}
-    <div class="sub2">${info}<span>🂠${j.mano.length}</span>${arma ? '' : ''}</div>
-    <div class="mesa">${j.mesa.map((c) => `<span>${iconoMesa(c)}</span>`).join('')}</div></button>`;
+    <div class="sub2">${info}<span>🂠${j.mano.length}</span><span class="mesa">${j.mesa.map((c) => `<span>${iconoMesa(c)}</span>`).join('')}</span></div></button>`;
 }
 
 function contexto(s, v) {
@@ -332,8 +396,12 @@ function pintarJuego() {
 
   // Rivales en orden de mesa a partir de mí
   const orden = []; for (let k = 1; k < s.jugadores.length; k++) orden.push((vista + k) % s.jugadores.length);
-  const rv = $('rivales'); rv.className = 'rivales' + (orden.length <= 2 ? ' dos' : '');
-  rv.innerHTML = orden.map((i) => tileHTML(s, i, { objetivos, actor })).join('');
+  const as = ASIENTOS[Math.min(6, Math.max(1, orden.length))];
+  $('tapete').style.setProperty('--h', as.h + 'px');
+  const rv = $('rivales');
+  rv.innerHTML = orden.map((i, k) => tileHTML(s, i, { objetivos, actor, pos: as.p[k] || [50, 50] })).join('');
+  $('mi-silla').style.setProperty('--c', R.colorHex(yoJ.color));
+  $('mi-silla').textContent = 'Tú';
   rv.querySelectorAll('.tile').forEach((t) => { t.onclick = () => clickJugador(+t.dataset.i); });
 
   // Centro: mazo, descarte y último suceso / almacén
@@ -344,6 +412,7 @@ function pintarJuego() {
     centro += `<div class="emporio">${top.cartas.map((c) => cartaHTML(c, 'mini' + (ctx.tipo === 'emporio' ? ' resalta' : ''))).join('')}</div>`;
   } else centro += `<div class="ultimo">${esc(s.log[s.log.length - 1] || '')}</div>`;
   $('centro').innerHTML = centro;
+  $('centro').classList.toggle('con-emporio', !!(top && top.tipo === 'emporio'));
   $('centro').querySelectorAll('.carta').forEach((el) => { el.onclick = () => { if (ctx.tipo === 'emporio') enviar({ t: 'elegir', carta: +el.dataset.i }); else infoCarta(+el.dataset.i, top.cartas); }; });
 
   // Yo
@@ -359,6 +428,7 @@ function pintarJuego() {
   $('minilog').innerHTML = s.log.slice(-7).map((l) => `<div>${esc(l)}</div>`).join('');
   pintarPanel(s, ctx);
   pintarMano(s, ctx);
+  if (!repartoAbierto && !s.ganador && seatsLocales(s).includes(vista) && repartoPendiente(s)) mostrarReparto(s);
   if (s.ganador) mostrarFin(s);
   else if (!$('modal-fondo').hidden && $('modal').dataset.fin) cerrarModal();
 }

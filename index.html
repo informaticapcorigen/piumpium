@@ -34,36 +34,36 @@
           <div id="colores" class="colores"></div>
         </div>
 
-        <div id="bloque-crear">
-          <div class="campo">Jugadores en total
-            <div class="chips total-chips"></div>
-            <small>Si no sois suficientes, los bots rellenan los huecos.</small>
-          </div>
-          <div class="campo">Dificultad de los bots
-            <div class="chips nivel-chips"></div>
-            <small class="nivel-desc"></small>
-          </div>
-          <div class="fila-btn">
-            <button class="btn grande primario" id="btn-solo">🤖 Jugar solo contra bots</button>
-          </div>
-          <div class="separador"><span>dos personas en este dispositivo</span></div>
-          <label class="campo">Nombre del 2.º jugador
-            <input id="in-nombre2" type="text" maxlength="14" autocomplete="off" placeholder="Ej. Pablo">
-          </label>
-          <div class="fila-btn">
-            <button class="btn grande" id="btn-local">👥 2 personas + bots</button>
-          </div>
-          <small class="nota">Os pasáis el móvil en cada turno: una pantalla de relevo oculta vuestras cartas.</small>
-          <div class="separador"><span>o juega con amigos</span></div>
-          <div class="fila-btn">
-            <button class="btn grande" id="btn-crear">🌐 Crear sala online</button>
-          </div>
-          <div class="separador"><span>o únete a una sala</span></div>
+        <div class="campo">Jugadores en total
+          <div class="chips total-chips"></div>
         </div>
-        <div class="fila-union">
-          <input id="in-codigo" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="CÓDIGO" aria-label="Código de sala">
-          <button class="btn primario" id="btn-unir">Entrar</button>
+        <div class="separador"><span>con amigos, cada uno en su móvil</span></div>
+        <div class="fila-btn">
+          <button class="btn grande primario" id="btn-crear">🌐 Crear sala con amigos</button>
         </div>
+        <small class="nota">Te da un enlace para mandar por WhatsApp. Es como mejor se juega: faroles, sospechas y piques de verdad.</small>
+        <div class="campo" style="margin-top:10px">¿Te han pasado un código?
+          <div class="fila-union">
+            <input id="in-codigo" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="CÓDIGO" aria-label="Código de sala">
+            <button class="btn primario" id="btn-unir">Entrar</button>
+          </div>
+        </div>
+
+        <div class="separador"><span>sin amigos a mano</span></div>
+        <div class="campo">Dificultad de los bots
+          <div class="chips nivel-chips"></div>
+          <small class="nivel-desc"></small>
+        </div>
+        <div class="fila-btn">
+          <button class="btn grande" id="btn-solo">🤖 Practicar contra bots</button>
+        </div>
+        <label class="campo">Nombre del 2.º jugador
+          <input id="in-nombre2" type="text" maxlength="14" autocomplete="off" placeholder="Ej. Pablo">
+        </label>
+        <div class="fila-btn">
+          <button class="btn grande" id="btn-local">👥 2 personas en este móvil + bots</button>
+        </div>
+        <small class="nota">Os pasáis el móvil en cada turno: una pantalla de relevo oculta vuestras cartas.</small>
         <button class="btn" id="btn-ayuda-inicio" style="width:100%;margin-top:14px">❓ ¿Cómo se juega? (guía rápida)</button>
         <button class="btn" id="btn-vel-inicio" style="width:100%;margin-top:8px">⏱️ Velocidad de los bots: Normal</button>
         <button class="btn" id="btn-snd-inicio" style="width:100%;margin-top:8px">🔊 Sonido: activado</button>
@@ -109,8 +109,12 @@
         <button id="btn-ayuda" class="ib" aria-label="Ayuda">?</button>
         <button id="btn-menu" class="ib" aria-label="Menú">☰</button>
       </header>
-      <div id="rivales" class="rivales"></div>
-      <div id="centro" class="centro"></div>
+      <div id="tapete" class="tapete">
+        <div class="tablero-mesa" aria-hidden="true"></div>
+        <div id="rivales" class="rivales"></div>
+        <div id="centro" class="centro"></div>
+        <div id="mi-silla" class="mi-silla"></div>
+      </div>
       <div id="yo" class="yo"></div>
       <div id="panel" class="panel">
         <div id="instruccion" class="instruccion"></div>
@@ -121,6 +125,15 @@
     </section>
   </main>
 
+  <div id="reparto" class="reparto" hidden>
+    <div class="rp-tit">Reparto de cartas</div>
+    <div class="rp-cartas">
+      <div class="rp-carta" id="rp-pers"><div class="cara dorso"></div><div class="cara frente"></div></div>
+      <div class="rp-carta" id="rp-rol"><div class="cara dorso"></div><div class="cara frente"></div></div>
+    </div>
+    <div class="rp-texto" id="rp-texto"></div>
+    <button class="btn grande primario" id="rp-ok">¡A jugar!</button>
+  </div>
   <div id="modal-fondo" hidden><div id="modal" role="dialog" aria-modal="true"></div></div>
   <div id="toast" role="status"></div>
 
