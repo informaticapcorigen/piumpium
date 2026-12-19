@@ -21,11 +21,15 @@ VOCES = {
     'narrador': os.environ.get('ELEVENLABS_VOICE_NARRADOR') or 'NDeNvFOosDh4L0JoDYIq',  # José Borda - Deep
     'forajido': os.environ.get('ELEVENLABS_VOICE_FORAJIDO') or 'AjZFV4TZ5UAcSjOeHsEB',  # Ladrón. Burlón
     'pistolera': os.environ.get('ELEVENLABS_VOICE_PISTOLERA') or '9IHug8Bl51zNAM8JEBJI',  # Fuensanta - Raspy and Mischievous
+    'andaluz': 'lm7D7KPRpb5IIUifF2AT',    # Moises - An Andalusian with flair (Don Rancho)
+    'andaluza': 'CjOCsyCT9sOSirmoojJt',   # Carioca - Expressive Comical (Lola Bolsillos)
 }
 AJUSTES = {
     'narrador': {'stability': 0.5, 'similarity_boost': 0.8, 'style': 0.3, 'use_speaker_boost': True},
     'forajido': {'stability': 0.3, 'similarity_boost': 0.75, 'style': 0.5, 'use_speaker_boost': True},
     'pistolera': {'stability': 0.35, 'similarity_boost': 0.75, 'style': 0.5, 'use_speaker_boost': True},
+    'andaluz': {'stability': 0.35, 'similarity_boost': 0.8, 'style': 0.5, 'use_speaker_boost': True},
+    'andaluza': {'stability': 0.35, 'similarity_boost': 0.8, 'style': 0.5, 'use_speaker_boost': True},
 }
 
 
