@@ -465,7 +465,8 @@ function jugar(s, seat, acc) {
       gastar(); s.bangs++;
       hostil(s, seat, obj);
       log(s, `${j.nombre} dispara a ${T.nombre}.`);
-      sfx(s, 'disparo'); voz(s, alAzar('disparo', 'disparo_2'));
+      // 2.º PiumPium (o más) en el mismo turno: frase de racha
+      sfx(s, 'disparo'); voz(s, s.bangs >= 2 ? alAzar('racha', 'racha_2') : alAzar('disparo', 'disparo_2', 'disparo_3', 'disparo_4', 'disparo_5'));
       s.cola.push({ tipo: 'ataque', clase: 'disparo', origen: seat, objetivo: obj, actor: obj, cola: [], necesita: 0, bar: 0 });
       cima(s).necesita = necesidad(s, cima(s));
       break;
