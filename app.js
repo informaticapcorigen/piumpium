@@ -5,7 +5,7 @@ import * as N from './network.js';
 import * as R from './game-rules.js';
 import { decidir, NIVELES } from './bot.js';
 import { leerLS, guardarLS, borrarLS } from './almacen.js';
-import { decir, activarVoz, vozActiva, precargarVoces, alHablar } from './voz.js';
+import { decir, activarVoz, vozActiva, precargarVoces, alHablar, getCtx } from './voz.js';
 import { ponerMusica, desbloquearMusica, activarMusica, musicaActiva, atenuarMusica } from './musica.js';
 
 const $ = (id) => document.getElementById(id);
@@ -53,8 +53,8 @@ async function cargarArte() {
 const retrato = (pers, cls = '') => (ART.has('pers_' + pers) ? `<img class="retrato ${cls}" src="${artURL('pers_' + pers)}" alt="">` : `<span class="em">${PERSONAJES[pers].e}</span>`);
 
 /* ---------------------------------------------------------------------- sonido */
-let ac = null;
-function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+// Los efectos usan el mismo AudioContext que voces y música (antes iban por otro y se desbloqueaban por separado)
+const audio = () => getCtx();
 function tono(f, d, tipo = 'sine', vol = 0.15, t0 = 0, f2 = null) {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain();
@@ -611,7 +611,10 @@ function bind() {
   $('btn-log').onclick = mostrarLog;
   $('btn-menu').onclick = mostrarMenu;
   $('btn-ayuda').onclick = mostrarAyuda;
-  document.addEventListener('pointerdown', () => { audio(); desbloquearMusica(); precargarVoces(); }, { once: true });
+  // En cada toque (al levantar el dedo es cuando el móvil da permiso): reactiva la música si se quedó parada.
+  let vocesPrecargadas = false;
+  const alTocar = () => { desbloquearMusica(); if (!vocesPrecargadas) { vocesPrecargadas = true; precargarVoces(); } };
+  for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, alTocar, { passive: true });
   $('btn-voz-inicio').onclick = () => { activarVoz(!vozActiva()); pintarInicio(); };
   $('btn-musica-inicio').onclick = () => { activarMusica(!musicaActiva()); pintarInicio(); };
   alHablar(atenuarMusica);

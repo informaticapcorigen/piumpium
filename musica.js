@@ -74,11 +74,16 @@ export function ponerMusica(nombre) {
   aplicar();
 }
 
-/** Llamar en el primer toque: el navegador no deja sonar antes. */
+/**
+ * Llamar en cada toque: el navegador no deja sonar antes del primero, y en el móvil la música
+ * se puede quedar parada (al volver de otra app, o si el primer intento no tenía permiso).
+ * Solo actúa si la pista que toca no está sonando.
+ */
 export function desbloquearMusica() {
-  if (desbloqueada) return;
   desbloqueada = true;
-  aplicar();
+  const objetivo = activa && !document.hidden ? deseada : null;
+  const p = objetivo && pistas.get(objetivo);
+  if (!objetivo || !p || p.audio.paused) aplicar();
 }
 
 export function activarMusica(v) {

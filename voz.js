@@ -10,13 +10,27 @@ import { leerLS, guardarLS } from './almacen.js';
 const BASE = new URL('assets/voces/', import.meta.url).href;
 
 let ctx = null;
-/** AudioContext compartido por voces y música (musica.js). */
+/** AudioContext único del juego: voces, música (musica.js) y efectos (app.js). */
 export function getCtx() {
   if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; } }
-  if (ctx && ctx.state === 'suspended') ctx.resume();
+  // 'suspended' al empezar o 'interrupted' en iPhone al volver de otra app / bloquear la pantalla
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch { /* lo reintenta el próximo toque */ } }
   return ctx;
 }
-document.addEventListener('pointerdown', () => getCtx(), { passive: true });
+
+/**
+ * Reactiva el audio dentro de un gesto del usuario. Los móviles solo dan permiso al LEVANTAR el dedo
+ * (touchend / pointerup / click), no al apoyarlo, así que se escuchan todos y en cada toque, no solo el primero.
+ * El sonido mudo de 1 muestra termina de desbloquear el audio en iPhone.
+ */
+export function despertarAudio() {
+  const c = getCtx();
+  if (!c || c.state === 'running' && despierto) return;
+  try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); despierto = c.state === 'running'; } catch { /* nada */ }
+}
+let despierto = false;
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, despertarAudio, { passive: true, capture: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { despierto = false; getCtx(); } });
 
 let activa = leerLS('fdo_voz') !== '0';
 let espera = null, hablando = false, fuente = null, tanda = 0;
