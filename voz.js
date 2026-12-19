@@ -48,8 +48,9 @@ export function activarVoz(v) {
 
 /** 3 momentos clave, 2 acciones importantes, 1 ambiente (solo suena si no hay nadie hablando). */
 function importancia(id) {
+  id = id.replace(/^(ella|andaluza?)_/, '');   // las frases de personaje cuentan como la del narrador
   if (/^(gana_|muerte|explosion|inicio|tu_turno)/.test(id)) return 3;
-  if (/^(disparo|duelo|emboscada|rafaga|robo|desarme|calabozo|salvado|dinamita$|recompensa|preso)/.test(id)) return 2;
+  if (/^(disparo|duelo|emboscada|rafaga|robo|desarme|calabozo|salvado|dinamita$|recompensa|preso|ay|fallo)/.test(id)) return 2;
   return 1;
 }
 const CADUCA = { 1: 1500, 2: 3500, 3: 9000 };

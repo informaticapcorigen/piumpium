@@ -1,0 +1,22 @@
+{
+  "dardo":      { "dur": 0.8, "texto": "Toy foam dart blaster shot: a soft pneumatic pop followed by a quick whoosh of the dart flying through the air. Playful, no gunshot." },
+  "impacto":    { "dur": 0.6, "texto": "A soft foam dart hitting a person's chest, rubbery thwack with a small comedic squeak." },
+  "boing":      { "dur": 0.7, "texto": "Cartoon ricochet boing, a dart bouncing off and spinning away, comedic." },
+  "barril":     { "dur": 0.7, "texto": "A foam dart bonking off a hollow wooden barrel, hollow wooden knock." },
+  "flechas":    { "dur": 1.6, "texto": "A volley of toy suction-cup arrows whooshing through the air and popping onto targets one after another." },
+  "rafaga":     { "dur": 1.6, "texto": "Rapid-fire toy foam dart blaster burst, fast mechanical clicks and many little whooshes, playful." },
+  "silbido":    { "dur": 3.0, "texto": "Spaghetti western standoff: a lonely whistled melody over desert wind, tense and dramatic." },
+  "lazo":       { "dur": 1.0, "texto": "A cowboy lasso swinging overhead with a whoosh, then the rope snapping tight." },
+  "carta":      { "dur": 0.5, "texto": "A single playing card sliding quickly across a wooden table." },
+  "mazazo":     { "dur": 0.6, "texto": "Comedic big wooden mallet bonk on a table, cartoon style." },
+  "celda":      { "dur": 1.2, "texto": "Heavy iron jail cell door slamming shut with a metallic clang and rattling bars." },
+  "celda_abre": { "dur": 1.2, "texto": "Old iron jail cell door creaking open slowly, rusty hinges." },
+  "mecha":      { "dur": 1.8, "texto": "Dynamite fuse being lit and sizzling, hissing sparks." },
+  "explosion":  { "dur": 2.0, "texto": "Big cartoon dynamite explosion with a deep boom and falling wooden debris, comedic." },
+  "jarras":     { "dur": 1.6, "texto": "Wooden mugs sliding along a saloon bar and clinking together in a toast, cheerful." },
+  "trago":      { "dur": 1.2, "texto": "A cowboy gulping a drink from a wooden mug, then a satisfied sigh." },
+  "caja":       { "dur": 1.0, "texto": "Old western general store brass cash register ka-ching with a small bell." },
+  "caida":      { "dur": 1.2, "texto": "A cowboy falling flat on a wooden saloon floor, comedic thud, then a hat rolling and settling." },
+  "equipa":     { "dur": 0.7, "texto": "Leather holster creak and a small metal click, gear being strapped on." },
+  "esquiva":    { "dur": 0.6, "texto": "Quick cartoon dodge whoosh, someone ducking out of the way." }
+}

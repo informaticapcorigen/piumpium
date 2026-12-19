@@ -126,6 +126,14 @@ const prefijoVoz = (s, seat) => {
   return p.vz ? p.vz + '_' : p.f ? 'ella_' : '';
 };
 const decir = (s, seat, tipo) => { voz(s, alAzar(...FRASES[prefijoVoz(s, seat)][tipo])); };
+/** Reacción de quien recibe: «¡Ay!» al herirle, burla al esquivar. Los hombres sin acento usan la voz del forajido. */
+const REACCION = { ay: 3, fallo: 2 };
+const reaccion = (s, seat, tipo) => { voz(s, alAzar(...n2(prefijoVoz(s, seat) + tipo, REACCION[tipo]))); };
+/**
+ * Animaciones de esta jugada, en orden: {t, de, a, ...} con asientos de origen y destino.
+ * Viajan con el estado (como las voces), así que todos los dispositivos ven lo mismo.
+ */
+const anim = (s, ev) => { (s.anims = s.anims || []).push(ev); };
 const alAzar = (...ids) => ids[Math.floor(RNG() * ids.length)];
 export const cima = (s) => (s.cola.length ? s.cola[s.cola.length - 1] : null);
 export const quienActua = (s) => (s.ganador ? null : cima(s) ? cima(s).actor : s.turno);
@@ -200,7 +208,7 @@ export function crearJuego(lobby, rng = _rng, opciones = {}) {
   const mazo = crearMazo(rng);
   const s = {
     v: 1, opciones, jugadores: [], mazo, descarte: [], turno: 0, turnoN: 1, bangs: 0, cola: [],
-    ganador: null, log: [], sosp: {}, sfx: { n: 0, t: '' }, ult: null, voces: ['inicio'], vozN: 1,
+    ganador: null, log: [], sosp: {}, sfx: { n: 0, t: '' }, ult: null, voces: ['inicio'], vozN: 1, anims: [], animN: 0,
   };
   lobby.forEach((l, i) => {
     const rol = roles[i], p = PERSONAJES[pers[i]];
@@ -263,12 +271,12 @@ function ejecutarContinuar(s) {
     const [din] = j.mesa.splice(idx, 1);
     if (r.ok) {
       s.descarte.push(din);
-      sfx(s, 'explosion');
+      sfx(s, 'explosion'); anim(s, { t: 'explota', a: seat });
       log(s, `¡La dinamita explota en las manos de ${j.nombre}!`); voz(s, 'explosion');
       herir(s, seat, 3, null);
     } else {
       const orden = vivosDesde(s, (seat + 1) % s.jugadores.length).filter((i) => i !== seat && !tieneMesa(s.jugadores[i], 'dinamita'));
-      if (orden.length) { s.jugadores[orden[0]].mesa.push(din); log(s, `La dinamita pasa a ${nombre(s, orden[0])}.`); voz(s, 'dinamita_pasa'); }
+      if (orden.length) { s.jugadores[orden[0]].mesa.push(din); log(s, `La dinamita pasa a ${nombre(s, orden[0])}.`); voz(s, 'dinamita_pasa'); anim(s, { t: 'dinamita_pasa', de: seat, a: orden[0] }); }
       else j.mesa.push(din);
     }
   } else if (p.paso === 'carcel') {
@@ -278,9 +286,9 @@ function ejecutarContinuar(s) {
     const r = sacarCarta(s, seat, (c) => c.s === '♥', 'Calabozo');
     s.descarte.push(...j.mesa.splice(idx, 1));
     if (!r.ok) {
-      log(s, `${j.nombre} sigue en el calabozo: pierde el turno.`); voz(s, 'preso');
+      log(s, `${j.nombre} sigue en el calabozo: pierde el turno.`); voz(s, 'preso'); anim(s, { t: 'preso', a: seat });
       siguienteTurno(s);
-    } else { log(s, `${j.nombre} sale del calabozo.`); voz(s, 'libre'); }
+    } else { log(s, `${j.nombre} sale del calabozo.`); voz(s, 'libre'); anim(s, { t: 'libre', a: seat }); }
   } else if (p.paso === 'robo') {
     if (j.pers === 'chuy') s.cola.push({ tipo: 'inicio', modo: 'chuy', actor: seat });
     else if (j.pers === 'pedro') s.cola.push({ tipo: 'inicio', modo: 'pedro', actor: seat });
@@ -318,14 +326,14 @@ function herir(s, seat, n, causante) {
   const j = s.jugadores[seat];
   if (!j.vivo) return;
   j.vidas -= n;
-  sfx(s, 'herida');
+  sfx(s, 'herida'); anim(s, { t: 'herida', a: seat, de: causante, n });
   log(s, `${j.nombre} pierde ${n} vida${n > 1 ? 's' : ''}${causante != null && causante !== seat ? ` por ${nombre(s, causante)}` : ''}.`);
   if (causante != null && causante !== seat && j.pers === 'forastero') {
     const c = s.jugadores[causante];
     for (let k = 0; k < n && c.vivo && c.mano.length; k++) {
       const [rob] = c.mano.splice(Math.floor(RNG() * c.mano.length), 1);
       j.mano.push(rob);
-      log(s, `${j.nombre} le roba una carta a ${c.nombre}.`);
+      log(s, `${j.nombre} le roba una carta a ${c.nombre}.`); anim(s, { t: 'roba', de: seat, a: causante });
     }
   }
   if (j.vidas <= 0) {
@@ -333,7 +341,7 @@ function herir(s, seat, n, causante) {
     else morir(s, seat, causante);
     return;
   }
-  voz(s, 'herida');
+  reaccion(s, seat, 'ay');
   if (j.pers === 'tuerto') robar(s, seat, n);
 }
 function curar(s, seat, n = 1) {
@@ -346,7 +354,7 @@ function morir(s, seat, causante) {
   const j = s.jugadores[seat];
   if (!j.vivo) return;
   j.vivo = false; j.revelado = true; j.vidas = 0;
-  sfx(s, 'muerte');
+  sfx(s, 'muerte'); anim(s, { t: 'muerte', a: seat });
   log(s, `☠️ ${j.nombre} queda eliminado: era ${ROLES[j.rol].n}.`);
   const botin = [...j.mano, ...j.mesa];
   j.mano = []; j.mesa = [];
@@ -480,21 +488,21 @@ function jugar(s, seat, acc) {
       hostil(s, seat, obj);
       log(s, `${j.nombre} dispara a ${T.nombre}.`);
       // 2.º PiumPium (o más) en el mismo turno: frase de racha
-      sfx(s, 'disparo'); decir(s, seat, s.bangs >= 2 ? 'racha' : 'disparo');
+      sfx(s, 'disparo'); decir(s, seat, s.bangs >= 2 ? 'racha' : 'disparo'); anim(s, { t: 'tiro', de: seat, a: obj });
       s.cola.push({ tipo: 'ataque', clase: 'disparo', origen: seat, objetivo: obj, actor: obj, cola: [], necesita: 0, bar: 0 });
       cima(s).necesita = necesidad(s, cima(s));
       break;
     }
-    case 'cerveza': gastar(); curar(s, seat); log(s, `${j.nombre} se toma un trago.`); sfx(s, 'cura'); voz(s, 'trago'); break;
+    case 'cerveza': gastar(); curar(s, seat); log(s, `${j.nombre} se toma un trago.`); sfx(s, 'cura'); voz(s, 'trago'); anim(s, { t: 'trago', a: seat }); break;
     case 'saloon':
-      gastar(); vivos(s).forEach((x) => curar(s, s.jugadores.indexOf(x))); log(s, `${j.nombre} invita a todos en la taberna: todos recuperan 1 vida.`); sfx(s, 'cura'); voz(s, 'taberna'); break;
-    case 'diligencia': gastar(); robar(s, seat, 2); log(s, `${j.nombre} roba 2 cartas (Diligencia).`); voz(s, 'diligencia'); break;
-    case 'tren': gastar(); robar(s, seat, 3); log(s, `${j.nombre} roba 3 cartas (Tren).`); voz(s, 'tren'); break;
+      gastar(); vivos(s).forEach((x) => curar(s, s.jugadores.indexOf(x))); log(s, `${j.nombre} invita a todos en la taberna: todos recuperan 1 vida.`); sfx(s, 'cura'); voz(s, 'taberna'); anim(s, { t: 'taberna', de: seat, a: vivos(s).map((x) => s.jugadores.indexOf(x)) }); break;
+    case 'diligencia': gastar(); robar(s, seat, 2); log(s, `${j.nombre} roba 2 cartas (Diligencia).`); voz(s, 'diligencia'); anim(s, { t: 'mazo', a: seat, n: 2 }); break;
+    case 'tren': gastar(); robar(s, seat, 3); log(s, `${j.nombre} roba 3 cartas (Tren).`); voz(s, 'tren'); anim(s, { t: 'mazo', a: seat, n: 3 }); break;
     case 'emporio': {
       gastar();
       const orden = vivosDesde(s, seat);
       const cartas = sacarDelMazo(s, orden.length);
-      log(s, `${j.nombre} abre el almacén.`); voz(s, 'almacen');
+      log(s, `${j.nombre} abre el almacén.`); voz(s, 'almacen'); anim(s, { t: 'almacen', de: seat });
       s.cola.push({ tipo: 'emporio', cartas, orden, idx: 0, actor: orden[0] });
       break;
     }
@@ -516,11 +524,12 @@ function jugar(s, seat, acc) {
       }
       hostil(s, seat, obj);
       decir(s, seat, t === 'panico' ? 'robo' : 'desarme');
+      anim(s, t === 'panico' ? { t: 'roba', de: seat, a: obj, mesa: acc.sobre != null && acc.sobre !== 'mano' } : { t: 'desarme', de: seat, a: obj, c: c.t });
       break;
     }
     case 'duelo':
       gastar(); hostil(s, seat, obj);
-      log(s, `${j.nombre} reta a duelo a ${T.nombre}.`); sfx(s, 'duelo'); voz(s, 'duelo');
+      log(s, `${j.nombre} reta a duelo a ${T.nombre}.`); sfx(s, 'duelo'); voz(s, 'duelo'); anim(s, { t: 'duelo', de: seat, a: obj });
       s.cola.push({ tipo: 'duelo', origen: seat, objetivo: obj, actor: obj });
       break;
     case 'indios':
@@ -529,7 +538,7 @@ function jugar(s, seat, acc) {
       const orden = vivosDesde(s, (seat + 1) % s.jugadores.length).filter((i) => i !== seat);
       const clase = t === 'indios' ? 'indios' : 'ametralladora';
       log(s, t === 'indios' ? `${j.nombre} lanza una emboscada: todos descartan un PiumPium o pierden 1 vida.` : `${j.nombre} abre fuego a todos: descartad una Esquiva o perded 1 vida.`);
-      sfx(s, 'disparo'); voz(s, t === 'indios' ? 'emboscada' : 'rafaga');
+      sfx(s, 'disparo'); voz(s, t === 'indios' ? 'emboscada' : 'rafaga'); anim(s, { t: t === 'indios' ? 'emboscada' : 'rafaga', de: seat, a: orden });
       const p = { tipo: 'ataque', clase, origen: seat, objetivo: orden[0], actor: orden[0], cola: orden.slice(1), necesita: 1, bar: 0 };
       s.cola.push(p);
       break;
@@ -538,7 +547,7 @@ function jugar(s, seat, acc) {
       gastar();
       const c = s.descarte.pop(); T.mesa.push(c);
       hostil(s, seat, obj);
-      log(s, `${j.nombre} mete en el calabozo a ${T.nombre}.`); voz(s, 'calabozo');
+      log(s, `${j.nombre} mete en el calabozo a ${T.nombre}.`); voz(s, 'calabozo'); anim(s, { t: 'calabozo', de: seat, a: obj });
       break;
     }
     default: {
@@ -552,6 +561,7 @@ function jugar(s, seat, acc) {
       log(s, `${j.nombre} equipa ${CARTAS[t].n}.`);
       sfx(s, t === 'dinamita' ? 'mecha' : 'equipo');
       if (t === 'dinamita') voz(s, 'dinamita'); else if (CARTAS[t].arma) voz(s, 'arma');
+      anim(s, { t: t === 'dinamita' ? 'mecha' : 'equipa', a: seat, c: t });
     }
   }
 }
@@ -569,7 +579,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
   const top = cima(s);
   const actor = top ? top.actor : s.turno;
   if (actor !== seat) err('Ahora no te toca a ti');
-  s.voces = [];
+  s.voces = []; s.anims = [];
   const j = s.jugadores[seat];
   if (!j.vivo) err('Estás eliminado');
 
@@ -581,13 +591,14 @@ export function aplicar(estado, acc, seat, rng = _rng) {
     if (j.vidas >= j.max) err('Ya tienes todas las vidas');
     if (ids.some((id) => !j.mano.some((c) => c.i === id))) err('No tienes esas cartas');
     ids.forEach((id) => s.descarte.push(quitarDeMano(s, j, id)));
-    curar(s, seat); log(s, `${j.nombre} descarta 2 cartas y recupera 1 vida.`); sfx(s, 'cura');
+    curar(s, seat); log(s, `${j.nombre} descarta 2 cartas y recupera 1 vida.`); sfx(s, 'cura'); anim(s, { t: 'trago', a: seat });
     if (top && top.tipo === 'salvar') {
       if (j.vidas >= 1) s.cola.pop();
       else if (!puedeSalvar(s, seat) && j.mano.length < 2) { s.cola.pop(); morir(s, seat, top.causante); }
     }
     estabilizar(s);
     if (s.voces.length) s.vozN = (s.vozN || 0) + 1;
+    if (s.anims.length) s.animN = (s.animN || 0) + 1;
     return s;
   }
 
@@ -601,16 +612,17 @@ export function aplicar(estado, acc, seat, rng = _rng) {
       const ok = cartasDeRespuesta(s, seat).find((c) => c.i === acc.carta);
       if (!ok) err(top.clase === 'indios' ? 'Necesitas descartar un PiumPium' : 'Necesitas una Esquiva');
       s.descarte.push(quitarDeMano(s, j, ok.i));
-      if (top.clase === 'indios') { log(s, `${j.nombre} descarta un PiumPium y se libra.`); resolverAtaque(s, top, false); }
+      if (top.clase === 'indios') { log(s, `${j.nombre} descarta un PiumPium y se libra.`); anim(s, { t: 'libra', a: seat, de: top.origen }); resolverAtaque(s, top, false); }
       else {
         top.necesita--;
-        log(s, `${j.nombre} esquiva${top.necesita > 0 ? ` (aún necesita ${top.necesita} más)` : ''}.`); voz(s, alAzar('esquiva', 'esquiva_2'));
+        log(s, `${j.nombre} esquiva${top.necesita > 0 ? ` (aún necesita ${top.necesita} más)` : ''}.`); reaccion(s, seat, 'fallo'); anim(s, { t: 'esquiva', a: seat, de: top.origen });
         if (top.necesita <= 0) resolverAtaque(s, top, false);
       }
     } else if (acc.t === 'barril') {
       if (barrilesDisponibles(s, seat) <= 0) err('No puedes usar el barril');
       top.bar = (top.bar || 0) + 1;
       const r = sacarCarta(s, seat, (c) => c.s === '♥', 'Barril');
+      anim(s, { t: r.ok ? 'barril' : 'barril_falla', a: seat, de: top.origen });
       if (r.ok) { voz(s, 'barril'); top.necesita--; if (top.necesita <= 0) resolverAtaque(s, top, false); }
     } else err('Acción no válida');
   } else if (top.tipo === 'duelo') {
@@ -624,6 +636,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
       if (!ok) err('Necesitas descartar un PiumPium');
       s.descarte.push(quitarDeMano(s, j, ok.i));
       log(s, `${j.nombre} responde en el duelo.`); sfx(s, 'disparo');
+      anim(s, { t: 'duelo_resp', de: seat, a: seat === top.objetivo ? top.origen : top.objetivo });
       top.actor = seat === top.objetivo ? top.origen : top.objetivo;
     } else err('Acción no válida');
   } else if (top.tipo === 'emporio') {
@@ -632,7 +645,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
     if (k < 0) err('Esa carta no está en el almacén');
     const [c] = top.cartas.splice(k, 1);
     j.mano.push(c);
-    log(s, `${j.nombre} elige una carta del almacén.`);
+    log(s, `${j.nombre} elige una carta del almacén.`); anim(s, { t: 'elige', a: seat });
     top.idx++;
     let sig = null;
     while (top.idx < top.orden.length) { if (s.jugadores[top.orden[top.idx]].vivo) { sig = top.orden[top.idx]; break; } top.idx++; }
@@ -647,7 +660,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
         if (!T || !T.vivo || acc.de === seat || !T.mano.length) err('Ese jugador no tiene cartas');
         const c = T.mano.splice(0, 1)[0]; // la 1.ª carta de su mano
         j.mano.push(c);
-        log(s, `${j.nombre} roba una carta de la mano de ${T.nombre}.`);
+        log(s, `${j.nombre} roba una carta de la mano de ${T.nombre}.`); anim(s, { t: 'roba', de: seat, a: acc.de });
         robar(s, seat, 1);
       }
     } else if (top.modo === 'pedro') {
@@ -665,7 +678,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
       const ok = cartasDeRespuesta(s, seat).find((c) => c.i === acc.carta);
       if (!ok) err('Necesitas un Trago');
       s.descarte.push(quitarDeMano(s, j, ok.i));
-      j.vidas++; sfx(s, 'cura');
+      j.vidas++; sfx(s, 'cura'); anim(s, { t: 'trago', a: seat });
       log(s, `${j.nombre} se toma un trago y se salva.`); voz(s, 'salvado');
       if (j.vidas >= 1) s.cola.pop();
       else if (!puedeSalvar(s, seat)) { s.cola.pop(); morir(s, seat, top.causante); }
@@ -678,6 +691,7 @@ export function aplicar(estado, acc, seat, rng = _rng) {
 
   estabilizar(s);
   if (s.voces.length) s.vozN = (s.vozN || 0) + 1;
+  if (s.anims.length) s.animN = (s.animN || 0) + 1;
   return s;
 }
 

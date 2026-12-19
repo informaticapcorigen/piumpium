@@ -20,8 +20,11 @@ forajidos-del-oeste/
 ├── app.js                Interfaz y flujo de la partida
 ├── voz.js                Locución (narrador y forajido) con Web Audio
 ├── voces.json            Texto de cada frase
-├── assets/               img/ (ilustraciones) · voces/ (mp3) — ver assets/LEEME.txt
-├── tools/                generar_voces.py · generar_musica.py · procesar_ilustraciones.py · prompt_ilustraciones_chatgpt.md
+├── anim.js               Animaciones de las cartas entre jugadores (dardos, duelos, calabozo…)
+├── efectos.js            Efectos de sonido grabados (con el sintetizado de reserva)
+├── efectos.json          Descripción de cada efecto para ElevenLabs
+├── assets/               img/ (ilustraciones, fx_* = dibujos de animación) · voces/ · sfx/ (mp3) — ver assets/LEEME.txt
+├── tools/                generar_voces.py · generar_efectos.py · procesar_fx.py · generar_musica.py · procesar_ilustraciones.py
 ├── database.rules.json   Reglas de la base de datos (valen para PiumPium y Colonos)
 └── tests/                sim.mjs (partidas de bots) · cartas.mjs (integridad del mazo) · sim.html
 ```
@@ -97,6 +100,19 @@ El narrador anuncia los momentos clave (disparos, duelos, dinamita, calabozo, mu
 $env:ELEVENLABS_API_KEY = "tu_clave"
 python tools/generar_voces.py --forzar --solo disparo,duelo
 ```
+
+## ✨ Animaciones
+
+Cada jugada que afecta a otros se ve en la mesa: el motor deja en `s.anims` quién hace qué a quién (`{t:'tiro', de, a}`, `{t:'herida', a, n}`…) y `anim.js` lo dibuja, igual en todos los móviles de la sala.
+
+- PiumPium: dardo de espuma en arco; al herir, la ficha tiembla, destella y se le cae un corazón (en Android, el móvil vibra). Esquiva y Barril: el dardo rebota.
+- Duelo: se oscurece la mesa, cartel «¡DUELO!», silbido y rodamatas. Emboscada: flechas de ventosa desde los bordes. Ráfaga: abanico de dardos.
+- Sobresalto: lazo y carta que vuelve. Desarme: mazazo y la carta al descarte. Calabozo: caen barrotes que se quedan puestos. Dinamita: mecha con chispas que salta de asiento y explota con temblor de pantalla.
+- Trago y Taberna: jarras y corazones. Almacén, Diligencia y Tren: cartas volando. Eliminado: la ficha se tambalea y el sombrero sale rodando.
+- Quien recibe reacciona con su voz («¡Ay, mi madre!», «¡Ni me has rozado!»).
+- Ajuste ✨ Animaciones: completas o reducidas (solo sonido y destellos; es el valor por defecto si el móvil pide menos movimiento). Los bots esperan a que acabe cada animación.
+
+Efectos de sonido: `efectos.json` → `python tools/generar_efectos.py` (ElevenLabs Sound Effects) → `assets/sfx/`. Dibujos: Canva sobre fondo blanco en `../forajidos-del-oeste_originales/fx/` → `python tools/procesar_fx.py` (fondo transparente, `fx_<nombre>.png`). Si falta un dibujo se usa un sustituto dibujado con CSS o un emoji.
 
 ## 🎵 Música
 

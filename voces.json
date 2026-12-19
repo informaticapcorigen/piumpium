@@ -67,5 +67,26 @@
   "andaluza_robo":        { "voz": "andaluza", "texto": "¡Esto pa' mi bolsillo, cariño!" },
   "andaluza_robo_2":      { "voz": "andaluza", "texto": "Gracias por la cartita, quillo." },
   "andaluza_desarme":     { "voz": "andaluza", "texto": "¿Esto buscabas? Pues ya no lo tienes, miarma." },
-  "andaluza_recompensa":  { "voz": "andaluza", "texto": "¡Recompensa cobrá! ¡Olé!" }
+  "andaluza_recompensa":  { "voz": "andaluza", "texto": "¡Recompensa cobrá! ¡Olé!" },
+
+  "ay":                   { "voz": "forajido", "texto": "¡Ay, ay, ay!" },
+  "ay_2":                 { "voz": "forajido", "texto": "¡Me han dao! ¡Eso escuece!" },
+  "ay_3":                 { "voz": "forajido", "texto": "¡Uf! ¡Esta me la apunto!" },
+  "fallo":                { "voz": "forajido", "texto": "¡Ja! ¡Ni de lejos!" },
+  "fallo_2":              { "voz": "forajido", "texto": "¡Fallaste, novato!" },
+  "ella_ay":              { "voz": "pistolera", "texto": "¡Ay! ¡Me las vas a pagar!" },
+  "ella_ay_2":            { "voz": "pistolera", "texto": "¡Auch! ¡Eso duele!" },
+  "ella_ay_3":            { "voz": "pistolera", "texto": "¡Maldito seas!" },
+  "ella_fallo":           { "voz": "pistolera", "texto": "¡Más suerte la próxima, vaquero!" },
+  "ella_fallo_2":         { "voz": "pistolera", "texto": "¡Ni me has rozado!" },
+  "andaluz_ay":           { "voz": "andaluz", "texto": "¡Ay, mi madre!" },
+  "andaluz_ay_2":         { "voz": "andaluz", "texto": "¡Arsa, que me han dao!" },
+  "andaluz_ay_3":         { "voz": "andaluz", "texto": "¡Ozú, qué daño, por Dios!" },
+  "andaluz_fallo":        { "voz": "andaluz", "texto": "¡Quillo, que no me das!" },
+  "andaluz_fallo_2":      { "voz": "andaluz", "texto": "¡Ni con gafas, picha!" },
+  "andaluza_ay":          { "voz": "andaluza", "texto": "¡Ay, mi arma!" },
+  "andaluza_ay_2":        { "voz": "andaluza", "texto": "¡Ozú, qué dolor!" },
+  "andaluza_ay_3":        { "voz": "andaluza", "texto": "¡Ay, que me has dao, sinvergüenza!" },
+  "andaluza_fallo":       { "voz": "andaluza", "texto": "¡Ni me has rozao, miarma!" },
+  "andaluza_fallo_2":     { "voz": "andaluza", "texto": "¡Que no, que no me das!" }
 }

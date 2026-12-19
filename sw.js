@@ -11,11 +11,11 @@
  *   online se desactivan solas.
  * ========================================================================== */
 // Cambiar el número al añadir voces o ilustraciones: así los móviles ya instalados las guardan también
-const CACHE = 'piumpium-v6';
+const CACHE = 'piumpium-v7';
 const NUCLEO = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'app.js', 'game-rules.js', 'bot.js', 'network.js', 'firebase-config.js', 'almacen.js', 'voz.js', 'musica.js',
-  'voces.json', 'assets/img/lista.json', 'assets/audio/menu.mp3', 'assets/audio/partida.mp3',
+  'app.js', 'game-rules.js', 'bot.js', 'network.js', 'firebase-config.js', 'almacen.js', 'voz.js', 'musica.js', 'anim.js', 'efectos.js',
+  'voces.json', 'efectos.json','assets/img/lista.json', 'assets/audio/menu.mp3', 'assets/audio/partida.mp3',
   'assets/icono-192.png', 'assets/icono-512.png', 'assets/icono-180.png',
 ];
 
@@ -23,6 +23,7 @@ async function listaCompleta() {
   const extra = [];
   try { (await (await fetch('assets/img/lista.json', { cache: 'no-cache' })).json()).forEach((k) => extra.push(`assets/img/${k}.png`)); } catch { /* sin lista */ }
   try { Object.keys(await (await fetch('voces.json', { cache: 'no-cache' })).json()).forEach((k) => extra.push(`assets/voces/${k}.mp3`)); } catch { /* sin voces */ }
+  try { Object.keys(await (await fetch('efectos.json', { cache: 'no-cache' })).json()).forEach((k) => extra.push(`assets/sfx/${k}.mp3`)); } catch { /* sin efectos */ }
   return NUCLEO.concat(extra);
 }
 

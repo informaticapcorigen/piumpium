@@ -187,6 +187,30 @@ input[type=text] { min-height: 44px; border-radius: 10px; border: 2px solid #b79
 .reparto.listo .rp-texto { animation: aparece .4s ease-out; }
 @keyframes aparece { from { opacity: 0; transform: translateY(8px); } }
 
+/* ------------------------------------------------------- Animaciones (anim.js) */
+#capa-anim { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.fx { position: absolute; left: 0; top: 0; will-change: transform, opacity; pointer-events: none; }
+img.fx { height: auto; filter: drop-shadow(0 3px 3px #0008); }
+.fx-dardo { width: 40px; height: 10px; border-radius: 3px 7px 7px 3px; background: linear-gradient(90deg, #ff7a1a 0 72%, #1e63c4 72%); box-shadow: 0 2px 3px #0008; }
+.fx-flecha { width: 46px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6fd3ff 0 14%, #f3e3ba 14% 84%, #d32f2f 84%); box-shadow: 0 2px 3px #0008; }
+.fx-rodamatas { width: 50px; height: 50px; border-radius: 50%; background: repeating-conic-gradient(#8a5a2b 0 12deg, transparent 12deg 24deg), radial-gradient(#b07b40 30%, #8a5a2b00 70%); border: 3px dotted #6b4018; }
+.fx-barrotes-sust { border-radius: 10px; background: repeating-linear-gradient(90deg, transparent 0 14px, #3b3b3b 14px 20px), linear-gradient(transparent 18%, #2d2d2d 18% 25%, transparent 25% 75%, #2d2d2d 75% 82%, transparent 82%); }
+.fx-destello { border-radius: 10px; opacity: 0; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent); mask-image: radial-gradient(closest-side, #000 35%, transparent); }
+.fx-bocadillo { padding: 4px 10px; border-radius: 14px; background: #fff8e1; color: #3a1d08; border: 2px solid #3a1d08; font-weight: 900; font-size: 13px; white-space: nowrap; box-shadow: 0 3px 6px #0009; }
+.fx-bocadillo.grande { font-size: 18px; }
+.fx-corazon { font-size: 22px; line-height: 1; }
+.fx-chispa { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 6px 2px #ffb30099; }
+.fx-carta { width: 28px; height: 40px; border-radius: 4px; border: 2px solid var(--oro); background: repeating-linear-gradient(45deg, #7a1d12, #7a1d12 4px, #5d140c 4px, #5d140c 8px) center/cover; box-shadow: 0 2px 4px #000a; }
+.fx-carta.cara { background: linear-gradient(#fbf1d6, #ecd69b); border-color: #7a5a22; display: grid; place-items: center; font-size: 18px; }
+.fx-foco { position: fixed; inset: 0; background: radial-gradient(circle at 50% 45%, #0007, #000c); }
+.fx-cartel { left: 50%; top: 38%; font-size: 34px; font-weight: 900; color: var(--oro2); text-shadow: 0 3px 0 #5a1d0c, 0 0 18px #000; letter-spacing: 2px; white-space: nowrap; }
+.tile.en-duelo { z-index: 31 !important; box-shadow: 0 0 0 3px #ff5a3c, 0 0 24px 8px #ff5a3caa; }
+.yo .tile.en-duelo { position: relative; }
+.barrotes { position: absolute; inset: -2px; border-radius: 10px; pointer-events: none; z-index: 3; background: center/100% 100% no-repeat, repeating-linear-gradient(90deg, transparent 0 12px, #3b3b3bdd 12px 17px); opacity: .85; transition: opacity .25s; }
+.barrotes.oculto { opacity: 0; }
+.chispa { position: absolute; top: -6px; right: 14px; width: 10px; height: 10px; border-radius: 50%; background: #ffd54a; box-shadow: 0 0 8px 3px #ff8a1a; animation: chispa .35s infinite alternate; pointer-events: none; z-index: 3; }
+@keyframes chispa { from { transform: scale(.6); opacity: .7; } to { transform: scale(1.2); opacity: 1; } }
+
 /* ------------------------------------------------------- Modal y avisos */
 #modal-fondo { position: fixed; inset: 0; background: #000b; display: flex; align-items: center; justify-content: center; z-index: 50; padding: 14px; }
 #modal { width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; background: var(--perg); border: 3px solid var(--oro); border-radius: 16px; padding: 16px; box-shadow: 0 8px 30px #000; user-select: text; -webkit-user-select: text; }

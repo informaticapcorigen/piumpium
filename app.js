@@ -7,6 +7,8 @@ import { decidir, NIVELES } from './bot.js';
 import { leerLS, guardarLS, borrarLS } from './almacen.js';
 import { decir, activarVoz, vozActiva, precargarVoces, alHablar, getCtx } from './voz.js';
 import { ponerMusica, desbloquearMusica, activarMusica, musicaActiva, atenuarMusica } from './musica.js';
+import * as A from './anim.js';
+import { efecto, precargarEfectos } from './efectos.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,10 +20,11 @@ let vista = -1;            // asiento desde el que se mira (manos visibles)
 let relevo = null;         // asiento al que hay que pasar el dispositivo
 let sel = null;            // carta seleccionada {carta}
 let sfxVisto = 0, botTimer = null, botOcupado = false, ultimaClave = '';
-let ultimoJuego = null, vozVista = 0, turnoVisto = null;
+let ultimoJuego = null, vozVista = 0, turnoVisto = null, animVista = null;
 
 const PREF_KEY = 'fdo_pref';
-const pref = Object.assign({ nombre: '', color: 'rojo', total: 4, nivel: 2, vel: 'normal', snd: true }, (() => { try { return JSON.parse(leerLS(PREF_KEY) || '{}'); } catch { return {}; } })());
+const movReducido = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pref = Object.assign({ nombre: '', color: 'rojo', total: 4, nivel: 2, vel: 'normal', snd: true, anim: movReducido ? 'reducidas' : 'completas' },(() => { try { return JSON.parse(leerLS(PREF_KEY) || '{}'); } catch { return {}; } })());
 const guardarPref = () => guardarLS(PREF_KEY, JSON.stringify(pref));
 
 /* ---------------------------------------------------------------- utilidades */
@@ -86,6 +89,21 @@ function sonar(t) {
   }
 }
 
+/* -------------------------------------------------------------- animaciones */
+// Si la grabación aún no está cargada (o falta), suena el efecto sintetizado más parecido
+const SINTE = { dardo: 'disparo', impacto: 'herida', boing: 'esquiva', esquiva: 'esquiva', barril: 'esquiva', flechas: 'disparo', rafaga: 'disparo', silbido: 'duelo', lazo: 'equipo', carta: 'equipo', caja: 'equipo', equipa: 'equipo', mazazo: 'herida', celda: 'equipo', celda_abre: 'equipo', mecha: 'mecha', explosion: 'explosion', jarras: 'cura', trago: 'cura', caida: 'muerte' };
+function configurarAnimaciones() {
+  A.configurar({
+    elemento: (seat) => (seat === vista ? document.querySelector('#yo .tile') : document.querySelector(`#rivales [data-i="${seat}"]`)),
+    art: (k) => (ART.has(k) ? artURL(k) : null),
+    sonar: (id) => { if (pref.snd && !efecto(id)) sonar(SINTE[id] || 'equipo'); },
+    esMio: (seat) => !!(sala && sala.juego && seatsLocales(sala.juego).includes(seat) && seat === vista),
+    modo: () => pref.anim,
+    rapido: () => pref.vel === 'alta',
+    textoCarta: (t) => (CARTAS[t] ? CARTAS[t].e : '🂠'),
+  });
+}
+
 /* -------------------------------------------------------------------- inicio */
 function pintarColores(cont, actual, ocupados, onSel) {
   cont.innerHTML = '';
@@ -120,6 +138,7 @@ function pintarInicio() {
   $('btn-snd-inicio').textContent = '🔊 Sonido: ' + (pref.snd ? 'activado' : 'desactivado');
   $('btn-voz-inicio').textContent = '🗣️ Voces del narrador: ' + (vozActiva() ? 'activadas' : 'desactivadas');
   $('btn-musica-inicio').textContent = '🎵 Música: ' + (musicaActiva() ? 'activada' : 'desactivada');
+  $('btn-anim-inicio').textContent = '✨ Animaciones: ' + (pref.anim === 'reducidas' ? 'reducidas' : 'completas');
   const av = $('aviso-modo');
   ['btn-crear', 'btn-unir', 'in-codigo'].forEach((id) => { $(id).disabled = !N.firebaseActivo(); });
   // Con amigos es la forma buena de jugar; sin conexión, los bots pasan a ser la opción principal
@@ -143,7 +162,7 @@ function leerNombre() {
 async function entrar(c, local) {
   code = c;
   guardarLS('fdo_sesion', JSON.stringify({ code, local }));
-  ultimoJuego = null; vista = -1; relevo = null; sel = null; sfxVisto = 0; vozVista = 0; turnoVisto = null;
+  ultimoJuego = null; vista = -1; relevo = null; sel = null; sfxVisto = 0; vozVista = 0; turnoVisto = null; animVista = null;
   if (desuscribir) desuscribir();
   desuscribir = N.suscribir(code, alRecibir);
 }
@@ -209,7 +228,13 @@ function alRecibir(v) {
   sala = v;
   if (sala.fase === 'lobby') { pintarLobby(); return; }
   const s = sala.juego;
-  if (s.sfx && s.sfx.n !== sfxVisto) { if (sfxVisto || ultimoJuego) sonar(s.sfx.t); sfxVisto = s.sfx.n; }
+  // Animaciones de esta jugada (traen su propio sonido); al retomar una partida no se repiten las anteriores
+  let animadas = false;
+  if ((s.animN || 0) !== animVista) {
+    if (animVista !== null && s.anims && s.anims.length) { A.encolar(s.anims); animadas = true; }
+    animVista = s.animN || 0;
+  }
+  if (s.sfx && s.sfx.n !== sfxVisto) { if ((sfxVisto || ultimoJuego) && (!animadas || s.sfx.t === 'fin')) sonar(s.sfx.t); sfxVisto = s.sfx.n; }
   // Voces: lo que ha pasado desde el último estado (al retomar una partida no se repite lo anterior)
   if (s.vozN !== vozVista) {
     if (vozVista || s.vozN === 1) (s.voces || []).forEach(decir);
@@ -297,6 +322,7 @@ function programarBot() {
   const t = base + Math.random() * (pref.vel === 'alta' ? 250 : 700);
   botTimer = setTimeout(async () => {
     if (botOcupado) return;
+    if (A.ocupado()) { programarBot(); return; }   // que acabe la animación antes de la siguiente jugada
     const s2 = sala && sala.juego;
     if (!s2 || s2.ganador || R.quienActua(s2) !== seat) return;
     botOcupado = true;
@@ -342,7 +368,14 @@ function tileHTML(s, i, { objetivos = [], actor, pos }) {
   return `<button class="${cls}" data-i="${i}" style="--c:${R.colorHex(j.color)};left:${pos[0]}%;top:${pos[1]}%">${rol}
     <div class="cab">${retrato(j.pers)}<div class="txt"><div class="nom">${j.bot ? '🤖' : ''}${esc(j.bot ? j.nombre.replace(/^Bot\s+/i, '') : j.nombre)}</div><div class="pn">${esc(p.n)}</div></div></div>
     ${vidasHTML(j)}
-    <div class="sub2">${info}<span>🂠${j.mano.length}</span><span class="mesa">${j.mesa.map((c) => `<span>${iconoMesa(c)}</span>`).join('')}</span></div></button>`;
+    <div class="sub2">${info}<span>🂠${j.mano.length}</span><span class="mesa">${j.mesa.map((c) => `<span>${iconoMesa(c)}</span>`).join('')}</span></div>${extrasFicha(j, i)}</button>`;
+}
+/** Barrotes si está en el calabozo y chispas si tiene la dinamita (también en tu propia ficha). */
+function extrasFicha(j, i) {
+  let h = '';
+  if (j.mesa.some((c) => c.t === 'carcel')) h += `<div class="barrotes${A.ocultos.has(i) ? ' oculto' : ''}"${ART.has('fx_barrotes') ? ` style="background-image:url(${artURL('fx_barrotes')})"` : ''}></div>`;
+  if (j.mesa.some((c) => c.t === 'dinamita')) h += '<span class="chispa" aria-hidden="true"></span>';
+  return h;
 }
 
 function contexto(s, v) {
@@ -422,7 +455,7 @@ function pintarJuego() {
       ${retrato(yoJ.pers, 'grande')}
       <div><div class="nom" style="padding:0">${esc(yoJ.nombre)} · ${esc(pe.n)}</div>${vidasHTML(yoJ)}
         <div class="mesa">${yoJ.mesa.map((c) => `<span title="${esc(CARTAS[c.t].n)}">${iconoMesa(c)}</span>`).join('')}<span class="dist" style="margin-left:6px">🎯 alcance ${R.alcance(s, vista)}</span></div></div>
-      <span class="rol">${ROLES[yoJ.rol].e} ${ROLES[yoJ.rol].n}</span></div>`;
+      <span class="rol">${ROLES[yoJ.rol].e} ${ROLES[yoJ.rol].n}</span>${extrasFicha(yoJ, vista)}</div>`;
   $('yo').onclick = () => infoJugador(vista);
 
   $('minilog').innerHTML = s.log.slice(-7).map((l) => `<div>${esc(l)}</div>`).join('');
@@ -616,6 +649,7 @@ function mostrarMenu() {
     <button class="btn" id="m-voz">🗣️ Voces: ${vozActiva() ? 'activadas' : 'desactivadas'}</button>
     <button class="btn" id="m-musica">🎵 Música: ${musicaActiva() ? 'activada' : 'desactivada'}</button>
     <button class="btn" id="m-vel">⏱️ Velocidad de los bots: ${pref.vel === 'alta' ? 'Alta' : 'Normal'}</button>
+    <button class="btn" id="m-anim">✨ Animaciones: ${pref.anim === 'reducidas' ? 'reducidas' : 'completas'}</button>
     <button class="btn" id="m-ayuda">❓ Cómo se juega</button>
     <button class="btn peligro" id="m-salir">🚪 Abandonar la partida</button>
     <button class="btn" id="m-ok">Cerrar</button></div>`);
@@ -623,6 +657,7 @@ function mostrarMenu() {
   $('m-voz').onclick = () => { activarVoz(!vozActiva()); mostrarMenu(); };
   $('m-musica').onclick = () => { activarMusica(!musicaActiva()); mostrarMenu(); };
   $('m-vel').onclick = () => { pref.vel = pref.vel === 'alta' ? 'normal' : 'alta'; guardarPref(); mostrarMenu(); };
+  $('m-anim').onclick = () => { pref.anim = pref.anim === 'reducidas' ? 'completas' : 'reducidas'; guardarPref(); mostrarMenu(); };
   $('m-ayuda').onclick = mostrarAyuda;
   $('m-ok').onclick = cerrarModal;
   $('m-salir').onclick = async () => { cerrarModal(); await salir(); };
@@ -683,11 +718,13 @@ function bind() {
   $('btn-ayuda').onclick = mostrarAyuda;
   // En cada toque (al levantar el dedo es cuando el móvil da permiso): reactiva la música si se quedó parada.
   let vocesPrecargadas = false;
-  const alTocar = () => { desbloquearMusica(); if (!vocesPrecargadas) { vocesPrecargadas = true; precargarVoces(); } };
+  const alTocar = () => { desbloquearMusica(); if (!vocesPrecargadas) { vocesPrecargadas = true; precargarEfectos(); precargarVoces(); } };
   for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, alTocar, { passive: true });
   $('btn-voz-inicio').onclick = () => { activarVoz(!vozActiva()); pintarInicio(); };
   $('btn-musica-inicio').onclick = () => { activarMusica(!musicaActiva()); pintarInicio(); };
+  $('btn-anim-inicio').onclick = () => { pref.anim = pref.anim === 'reducidas' ? 'completas' : 'reducidas'; guardarPref(); pintarInicio(); };
   alHablar(atenuarMusica);
+  configurarAnimaciones();
 }
 
 /** Guarda el juego en el móvil para poder jugar sin conexión (y lo deja instalable como app). */
