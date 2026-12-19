@@ -90,14 +90,14 @@ export const PERSONAJES = {
   jordan:    { n: 'Abuelo Tonel',         v: 3, e: '🧙', d: 'Tiene un Barril permanente (además de los que juegue).' },
   kit:       { n: 'Tommy Smoke',     v: 4, e: '🕵️', d: 'Roba 3 cartas y devuelve 1 encima del mazo.' },
   suertudo:  { n: 'Dandy Trébol',       v: 4, e: '🍀', d: 'En cada «sacar carta» saca 2 y elige la mejor.' },
-  pablo:     { n: 'Álvaro Mole',  v: 4, e: '🕳️', d: 'Los demás le ven a 1 de distancia más.' },
+  pablo:     { n: 'Pancho Escurridizo',  v: 4, e: '🏃', d: 'Los demás le ven a 1 de distancia más.' },
   pedro:     { n: 'Don Rancho',  v: 4, e: '🧑‍🌾', d: 'Puede robar la 1.ª carta del descarte.' },
   rosa:      { n: 'Rosa Catalejo',     v: 4, e: '👩‍🎤', d: 'Ve a los demás a 1 de distancia menos.' },
   sid:       { n: 'Doc Jarabe',    v: 4, e: '🧑‍⚕️', d: 'Descarta 2 cartas para recuperar 1 vida (cuando quiera).' },
-  maton:     { n: 'Toro Malacara',  v: 4, e: '🦹', d: 'Sus PiumPiums necesitan 2 Esquivas para fallar.' },
+  maton:     { n: 'CJ Bull',        v: 4, e: '🦹', d: 'Sus PiumPiums necesitan 2 Esquivas para fallar.' },
   susana:    { n: 'Lola Bolsillos',         v: 4, e: '👩‍🦰', d: 'Si se queda sin cartas en la mano, roba 1.' },
-  buitre:    { n: 'Enterrador Cuervo',     v: 4, e: '🦅', d: 'Se queda con las cartas de los jugadores eliminados.' },
-  willy:     { n: 'Luiso Perro Loco', v: 4, e: '🐶', d: 'Puede jugar todos los PiumPiums que quiera.' },
+  buitre:    { n: 'Mole Grandson',     v: 4, e: '🕳️', d: 'Se queda con las cartas de los jugadores eliminados.' },
+  willy:     { n: 'Lewis Mad Dog', v: 4, e: '🐶', d: 'Puede jugar todos los PiumPiums que quiera.' },
 };
 
 /* --------------------------------------------------------------- utilidades */

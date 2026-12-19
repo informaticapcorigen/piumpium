@@ -61,10 +61,10 @@ Publicado con GitHub Pages desde la rama `main` del repositorio `informaticapcor
 ## Reglas implementadas
 
 - **Roles:** 4 jugadores = Sheriff, Lobo solitario, 2 Forajidos; 5 = +Ayudante; 6 = +Forajido; 7 = +Ayudante. Solo el Sheriff es público; los demás se revelan al morir. Victoria: Sheriff y ayudantes / Forajidos / Lobo solitario (último en pie).
-- **16 personajes** con habilidad propia (El Tuerto, La Crupier, Juana Pólvora, El Forastero, Chuy Manolarga, Abuelo Tonel, Tommy Smoke, Dandy Trébol, Álvaro Mole, Don Rancho, Rosa Catalejo, Doc Jarabe, Toro Malacara, Lola Bolsillos, Enterrador Cuervo, Luiso Perro Loco). Tommy Smoke, Toro Malacara, Álvaro Mole y Luiso Perro Loco son guiños a amigos. El Sheriff tiene +1 vida.
+- **16 personajes** con habilidad propia (El Tuerto, La Crupier, Juana Pólvora, El Forastero, Chuy Manolarga, Abuelo Tonel, Tommy Smoke, Dandy Trébol, Pancho Escurridizo, Don Rancho, Rosa Catalejo, Doc Jarabe, CJ Bull, Lola Bolsillos, Mole Grandson, Lewis Mad Dog). Tommy Smoke, CJ Bull, Mole Grandson, Lewis Mad Dog y Pancho Escurridizo son guiños a amigos (con retrato propio). El Sheriff tiene +1 vida.
 - **Mazo de 80 cartas con palo y valor:** PiumPium, Esquiva, Trago, Taberna, Diligencia, Tren, Almacén, Sobresalto, Desarme, Duelo, Emboscada, Ráfaga; equipo (Barril, Mira, Caballo, Calabozo, Dinamita) y 5 armas con alcance 1–5.
 - Turno: *Dinamita → Calabozo → robar 2 → jugar → descartar hasta el límite de vidas*. «Sacar carta» (Dinamita, Calabozo, Barril) con palo y valor reales.
-- Distancias circulares sin contar eliminados, con Mira, Caballo, Rosa Catalejo y Álvaro Mole. Un solo PiumPium por turno (salvo con la Pistolita o Luiso Perro Loco). Armas: Pistolita (1), Revólver (2), Cañón largo (3), Carabina (4), Rifle (5).
+- Distancias circulares sin contar eliminados, con Mira, Caballo, Rosa Catalejo y Pancho Escurridizo. Un solo PiumPium por turno (salvo con la Pistolita o Lewis Mad Dog). Armas: Pistolita (1), Revólver (2), Cañón largo (3), Carabina (4), Rifle (5).
 - Con 0 vidas se puede jugar un Trago para salvarse (no con solo 2 jugadores vivos). Recompensa de 3 cartas por matar a un Forajido; el Sheriff que mata a un Ayudante pierde todas sus cartas.
 - **Bots:** deducen bandos con lo que es público (quién dispara al Sheriff, quién ataca a sospechosos) y juegan según su rol, sin ver las cartas ni los roles ocultos.
 
