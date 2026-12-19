@@ -20,10 +20,12 @@ MODELO = 'eleven_multilingual_v2'
 VOCES = {
     'narrador': os.environ.get('ELEVENLABS_VOICE_NARRADOR') or 'NDeNvFOosDh4L0JoDYIq',  # José Borda - Deep
     'forajido': os.environ.get('ELEVENLABS_VOICE_FORAJIDO') or 'AjZFV4TZ5UAcSjOeHsEB',  # Ladrón. Burlón
+    'pistolera': os.environ.get('ELEVENLABS_VOICE_PISTOLERA') or '9IHug8Bl51zNAM8JEBJI',  # Fuensanta - Raspy and Mischievous
 }
 AJUSTES = {
     'narrador': {'stability': 0.5, 'similarity_boost': 0.8, 'style': 0.3, 'use_speaker_boost': True},
     'forajido': {'stability': 0.3, 'similarity_boost': 0.75, 'style': 0.5, 'use_speaker_boost': True},
+    'pistolera': {'stability': 0.35, 'similarity_boost': 0.75, 'style': 0.5, 'use_speaker_boost': True},
 }
 
 

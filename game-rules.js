@@ -83,8 +83,8 @@ export const esRoja = (c) => c.s === '♥' || c.s === '♦';
 
 export const PERSONAJES = {
   tuerto:    { n: 'El Tuerto',      v: 4, e: '🏴‍☠️', d: 'Roba una carta cada vez que pierde una vida.' },
-  crupier:   { n: 'La Crupier',     v: 4, e: '🃏', d: 'Al robar enseña la 2.ª carta; si es roja (♥ ♦) roba una más.' },
-  calamidad: { n: 'Juana Pólvora',  v: 4, e: '🤠', d: 'Puede usar PiumPiums como Esquivas y Esquivas como PiumPiums.' },
+  crupier:   { n: 'La Crupier',     v: 4, f: 1, e: '🃏', d: 'Al robar enseña la 2.ª carta; si es roja (♥ ♦) roba una más.' },
+  calamidad: { n: 'Juana Pólvora',  v: 4, f: 1, e: '🤠', d: 'Puede usar PiumPiums como Esquivas y Esquivas como PiumPiums.' },
   forastero: { n: 'El Forastero',   v: 3, e: '🥷', d: 'Cuando un jugador le hiere, le roba una carta de la mano.' },
   chuy:      { n: 'Chuy Manolarga',     v: 4, e: '🧔', d: 'Puede robar la 1.ª carta de la mano de otro jugador.' },
   jordan:    { n: 'Abuelo Tonel',         v: 3, e: '🧙', d: 'Tiene un Barril permanente (además de los que juegue).' },
@@ -92,10 +92,10 @@ export const PERSONAJES = {
   suertudo:  { n: 'Dandy Trébol',       v: 4, e: '🍀', d: 'En cada «sacar carta» saca 2 y elige la mejor.' },
   pablo:     { n: 'Pancho Escurridizo',  v: 4, e: '🏃', d: 'Los demás le ven a 1 de distancia más.' },
   pedro:     { n: 'Don Rancho',  v: 4, e: '🧑‍🌾', d: 'Puede robar la 1.ª carta del descarte.' },
-  rosa:      { n: 'Rosa Catalejo',     v: 4, e: '👩‍🎤', d: 'Ve a los demás a 1 de distancia menos.' },
+  rosa:      { n: 'Rosa Catalejo', f: 1,     v: 4, e: '👩‍🎤', d: 'Ve a los demás a 1 de distancia menos.' },
   sid:       { n: 'Doc Jarabe',    v: 4, e: '🧑‍⚕️', d: 'Descarta 2 cartas para recuperar 1 vida (cuando quiera).' },
   maton:     { n: 'CJ Bull',        v: 4, e: '🦹', d: 'Sus PiumPiums necesitan 2 Esquivas para fallar.' },
-  susana:    { n: 'Lola Bolsillos',         v: 4, e: '👩‍🦰', d: 'Si se queda sin cartas en la mano, roba 1.' },
+  susana:    { n: 'Lola Bolsillos', f: 1,         v: 4, e: '👩‍🦰', d: 'Si se queda sin cartas en la mano, roba 1.' },
   buitre:    { n: 'Mole Grandson',     v: 4, e: '🕳️', d: 'Se queda con las cartas de los jugadores eliminados.' },
   willy:     { n: 'Lewis Mad Dog', v: 4, e: '🐶', d: 'Puede jugar todos los PiumPiums que quiera.' },
 };
@@ -112,6 +112,8 @@ const log = (s, t) => { s.log.push(t); if (s.log.length > 80) s.log.shift(); };
 const sfx = (s, t) => { s.sfx = { n: ((s.sfx && s.sfx.n) || 0) + 1, t }; };
 /** Frase del narrador para este suceso (assets/voces/<id>.mp3). */
 const voz = (s, id) => { (s.voces = s.voces || []).push(id); };
+/** Las pistoleras (personajes con f: 1) dicen sus propias frases con voz de mujer: ids ella_* de voces.json. */
+const esElla = (s, seat) => seat != null && !!(PERSONAJES[s.jugadores[seat].pers] || {}).f;
 const alAzar = (...ids) => ids[Math.floor(RNG() * ids.length)];
 export const cima = (s) => (s.cola.length ? s.cola[s.cola.length - 1] : null);
 export const quienActua = (s) => (s.ganador ? null : cima(s) ? cima(s).actor : s.turno);
@@ -345,7 +347,7 @@ function morir(s, seat, causante) {
   const idx = causante != null ? causante : null;
   const c = idx != null ? s.jugadores[idx] : null;
   if (c && c.vivo && idx !== seat) {
-    if (j.rol === 'forajido') { robar(s, idx, 3); log(s, `${c.nombre} cobra la recompensa: roba 3 cartas.`); voz(s, 'recompensa'); }
+    if (j.rol === 'forajido') { robar(s, idx, 3); log(s, `${c.nombre} cobra la recompensa: roba 3 cartas.`); voz(s, esElla(s, idx) ? 'ella_recompensa' : 'recompensa'); }
     else if (j.rol === 'ayudante' && c.rol === 'sheriff') {
       s.descarte.push(...c.mano, ...c.mesa); c.mano = []; c.mesa = [];
       log(s, `El Sheriff ha matado a un ayudante: descarta todas sus cartas.`);
@@ -466,7 +468,9 @@ function jugar(s, seat, acc) {
       hostil(s, seat, obj);
       log(s, `${j.nombre} dispara a ${T.nombre}.`);
       // 2.º PiumPium (o más) en el mismo turno: frase de racha
-      sfx(s, 'disparo'); voz(s, s.bangs >= 2 ? alAzar('racha', 'racha_2') : alAzar('disparo', 'disparo_2', 'disparo_3', 'disparo_4', 'disparo_5'));
+      sfx(s, 'disparo'); voz(s, esElla(s, seat)
+        ? (s.bangs >= 2 ? alAzar('ella_racha', 'ella_racha_2') : alAzar('ella_disparo', 'ella_disparo_2', 'ella_disparo_3', 'ella_disparo_4'))
+        : (s.bangs >= 2 ? alAzar('racha', 'racha_2') : alAzar('disparo', 'disparo_2', 'disparo_3', 'disparo_4', 'disparo_5')));
       s.cola.push({ tipo: 'ataque', clase: 'disparo', origen: seat, objetivo: obj, actor: obj, cola: [], necesita: 0, bar: 0 });
       cima(s).necesita = necesidad(s, cima(s));
       break;
@@ -501,7 +505,7 @@ function jugar(s, seat, acc) {
         else { s.descarte.push(c); log(s, `${j.nombre} desarma a ${T.nombre}: ${CARTAS[c.t].n} al descarte.`); }
       }
       hostil(s, seat, obj);
-      voz(s, t === 'panico' ? alAzar('robo', 'robo_2') : 'desarme');
+      voz(s, esElla(s, seat) ? (t === 'panico' ? alAzar('ella_robo', 'ella_robo_2') : 'ella_desarme') : (t === 'panico' ? alAzar('robo', 'robo_2') : 'desarme'));
       break;
     }
     case 'duelo':

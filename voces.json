@@ -37,5 +37,15 @@
   "robo_2":        { "voz": "forajido", "texto": "Gracias por la cartita, compadre." },
   "desarme":       { "voz": "forajido", "texto": "¿Buscabas esto? Pues se acabó." },
   "recompensa":    { "voz": "forajido", "texto": "Recompensa cobrada. ¡Jejeje!" },
-  "burla":         { "voz": "forajido", "texto": "¿Eso es todo lo que sabes hacer?" }
+  "burla":         { "voz": "forajido", "texto": "¿Eso es todo lo que sabes hacer?" },
+  "ella_disparo":    { "voz": "pistolera", "texto": "¡PiumPium!" },
+  "ella_disparo_2":  { "voz": "pistolera", "texto": "¡Pium, pium, cariño!" },
+  "ella_disparo_3":  { "voz": "pistolera", "texto": "¡Toma PiumPium!" },
+  "ella_disparo_4":  { "voz": "pistolera", "texto": "¡Piuuum! ¿Te ha gustado?" },
+  "ella_racha":      { "voz": "pistolera", "texto": "¡PiumPiumPium! Y aún me quedan." },
+  "ella_racha_2":    { "voz": "pistolera", "texto": "¡Otro PiumPium, por si acaso!" },
+  "ella_robo":       { "voz": "pistolera", "texto": "¡Jijiji! Esto ahora es mío." },
+  "ella_robo_2":     { "voz": "pistolera", "texto": "Gracias por la cartita, forastero." },
+  "ella_desarme":    { "voz": "pistolera", "texto": "¿Buscabas esto? Pues se acabó." },
+  "ella_recompensa": { "voz": "pistolera", "texto": "Recompensa cobrada. ¡Jijiji!" }
 }
