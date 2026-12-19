@@ -3,6 +3,8 @@
 Juego de cartas de roles ocultos ambientado en el Far West, para **4–7 jugadores**, pensado para el **móvil en vertical**.
 Misma arquitectura que *Colonos del Valle*: web estática (HTML + CSS + JavaScript ES6 sin compilar) con sincronización en tiempo real mediante **Firebase Realtime Database**. No necesita servidor propio.
 
+**Jugar:** <https://informaticapcorigen.github.io/forajidos-del-oeste/>
+
 > Es un juego inspirado en las mecánicas clásicas del género (roles ocultos, distancias, disparos y esquivas). Nombre, cartas y personajes son propios.
 
 ## Estructura
@@ -20,7 +22,7 @@ forajidos-del-oeste/
 ├── voces.json            Texto de cada frase
 ├── assets/               img/ (ilustraciones) · voces/ (mp3) — ver assets/LEEME.txt
 ├── tools/                generar_voces.py · generar_musica.py · procesar_ilustraciones.py · prompt_ilustraciones_chatgpt.md
-├── database.rules.json   Reglas de la base de datos (las mismas que Colonos)
+├── database.rules.json   Reglas de la base de datos (valen para Forajidos y Colonos)
 └── tests/                sim.mjs (partidas de bots) · cartas.mjs (integridad del mazo) · sim.html
 ```
 
@@ -41,12 +43,13 @@ node tests/cartas.mjs      # el mazo de 80 cartas nunca pierde ni duplica cartas
 
 ## Firebase
 
-`firebase-config.js` apunta al **mismo proyecto de Firebase que Colonos del Valle**: no hay que crear nada ni cambiar las reglas, porque las salas viven bajo `salas/` y llevan un campo `juego_tipo: "fdo"` que las distingue de las de Colonos (cada juego ignora las salas del otro).
-Si prefieres un proyecto propio, sustituye los valores y pega `database.rules.json` en las reglas.
+`firebase-config.js` apunta al **mismo proyecto de Firebase que Colonos del Valle**: las salas viven bajo `salas/` y llevan un campo `juego_tipo: "fdo"` que las distingue de las de Colonos (cada juego ignora las salas del otro).
 
-## Publicarlo gratis
+`database.rules.json` son reglas reforzadas contra basura, válidas para los dos juegos: solo se puede leer y escribir en `salas/<CÓDIGO de 4–5 letras>`, cada sala debe tener la forma de una sala real (campos conocidos, nombres cortos, partida de 150 KB como máximo) y el resto de la base de datos queda cerrado. Para aplicarlas: consola de Firebase → Realtime Database → **Reglas** → pegar el contenido del archivo → **Publicar**. No impiden las trampas (para eso haría falta un servidor).
 
-Igual que Colonos: GitHub Pages, Netlify (arrastrar la carpeta en <https://app.netlify.com/drop>) o Vercel. El enlace de invitación tiene la forma `…/?sala=ABCD`.
+## Publicación
+
+Publicado con GitHub Pages desde la rama `main` del repositorio `informaticapcorigen/forajidos-del-oeste`: cada `git push` actualiza la web en un par de minutos. El enlace de invitación tiene la forma `…/?sala=ABCD`.
 
 ## Modos de juego
 
