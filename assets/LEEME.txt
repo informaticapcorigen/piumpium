@@ -1,0 +1,20 @@
+ILUSTRACIONES Y VOCES DE FORAJIDOS DEL OESTE
+
+img/   PNG cuadrados de 256x256 (los genera tools/procesar_ilustraciones.py a partir de los originales grandes)
+         pers_<personaje>.png   retratos: tuerto crupier calamidad forastero chuy jordan kit suertudo pablo
+                                 pedro rosa sid maton susana buitre willy
+         carta_<tipo>.png       disparo esquiva cerveza saloon diligencia tren emporio panico desarme duelo indios
+                                 ametralladora carcel dinamita barril mira mustang volcanica schofield remington
+                                 carabina winchester
+         dorso.png              reverso de carta (pila del mazo)
+       Si falta alguna, el juego usa el emoji de respaldo y funciona igual.
+       Los originales grandes están en ..\..\ilustraciones_originales (no hace falta publicarlos).
+       Encargo para ChatGPT con el estilo y la lista: tools/prompt_ilustraciones_chatgpt.md
+
+voces/ <frase>.mp3 de voces.json (tools/generar_voces.py, ElevenLabs)
+
+audio/ música de fondo en bucle (tools/generar_musica.py, ElevenLabs Music, o cualquier mp3 tuyo)
+         menu.mp3      pantalla de inicio y sala de espera
+         partida.mp3   durante la partida (que sea tranquila: se baja sola cuando habla el narrador)
+       Consejo: mp3 de 1-4 MB que empiece y termine suave, para que el bucle no se note.
+       Si falta, el juego no toca música y funciona igual.

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Simulación — Forajidos del Oeste</title>
+<body style="font-family:monospace;padding:16px"><h3>Simulación de partidas bot contra bot</h3><pre id="out">Ejecutando…</pre>
+<script type="module">
+import * as R from '../game-rules.js';
+import { decidir } from '../bot.js';
+const N = 150, st = { sheriff: 0, forajidos: 0, renegado: 0, atasco: 0, errores: 0 };
+for (let g = 0; g < N; g++) {
+  const lobby = Array.from({ length: 4 + g % 4 }, (_, i) => ({ id: 'b' + i, nombre: 'Bot' + i, color: R.COLORES[i].id, bot: true, nivel: 1 + g % 3 }));
+  let s = R.crearJuego(lobby), n = 0;
+  while (!s.ganador && n++ < 6000) {
+    const seat = R.quienActua(s), acc = decidir(s, seat);
+    if (!acc) { st.atasco++; break; }
+    try { s = R.aplicar(JSON.parse(JSON.stringify(s)), acc, seat); } catch (e) { st.errores++; break; }
+  }
+  if (s.ganador) st[s.ganador]++; else if (n >= 6000) st.atasco++;
+}
+document.getElementById('out').textContent = JSON.stringify(st, null, 2) + '\n\n' + (st.atasco + st.errores === 0 ? '✅ Todo correcto' : '❌ Hay problemas');
+</script>

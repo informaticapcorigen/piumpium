@@ -1,0 +1,122 @@
+# 🤠 Forajidos del Oeste
+
+Juego de cartas de roles ocultos ambientado en el Far West, para **4–7 jugadores**, pensado para el **móvil en vertical**.
+Misma arquitectura que *Colonos del Valle*: web estática (HTML + CSS + JavaScript ES6 sin compilar) con sincronización en tiempo real mediante **Firebase Realtime Database**. No necesita servidor propio.
+
+> Es un juego inspirado en las mecánicas clásicas del género (roles ocultos, distancias, disparos y esquivas). Nombre, cartas y personajes son propios.
+
+## Estructura
+
+```
+forajidos-del-oeste/
+├── index.html            Pantallas: inicio, sala de espera y partida
+├── styles.css            Estilos mobile-first (360–430 px, vertical)
+├── firebase-config.js    Configuración de Firebase (ahora reutiliza el proyecto de Colonos)
+├── game-rules.js         Reglas puras del juego (sin DOM ni red)
+├── bot.js                Jugador automático (3 niveles, deduce roles por lo que ve)
+├── network.js            Salas, lobby y transacciones en Firebase (+ modo local)
+├── app.js                Interfaz y flujo de la partida
+├── voz.js                Locución (narrador y forajido) con Web Audio
+├── voces.json            Texto de cada frase
+├── assets/               img/ (ilustraciones) · voces/ (mp3) — ver assets/LEEME.txt
+├── tools/                generar_voces.py · generar_musica.py · procesar_ilustraciones.py · prompt_ilustraciones_chatgpt.md
+├── database.rules.json   Reglas de la base de datos (las mismas que Colonos)
+└── tests/                sim.mjs (partidas de bots) · cartas.mjs (integridad del mazo) · sim.html
+```
+
+## Probarlo en tu PC
+
+Los módulos ES no funcionan con doble clic (`file://`). En la carpeta del juego:
+
+```powershell
+python -m http.server 8000
+```
+
+y abre <http://localhost:8000>. Para comprobar las reglas sin navegador:
+
+```powershell
+node tests/sim.mjs 300     # 300 partidas bot contra bot (sin errores ni atascos)
+node tests/cartas.mjs      # el mazo de 80 cartas nunca pierde ni duplica cartas
+```
+
+## Firebase
+
+`firebase-config.js` apunta al **mismo proyecto de Firebase que Colonos del Valle**: no hay que crear nada ni cambiar las reglas, porque las salas viven bajo `salas/` y llevan un campo `juego_tipo: "fdo"` que las distingue de las de Colonos (cada juego ignora las salas del otro).
+Si prefieres un proyecto propio, sustituye los valores y pega `database.rules.json` en las reglas.
+
+## Publicarlo gratis
+
+Igual que Colonos: GitHub Pages, Netlify (arrastrar la carpeta en <https://app.netlify.com/drop>) o Vercel. El enlace de invitación tiene la forma `…/?sala=ABCD`.
+
+## Modos de juego
+
+- **🤖 Solo contra bots:** eliges 4–7 jugadores en total y la dificultad (Fácil / Normal / Difícil). Se guarda en tu navegador y se retoma si recargas.
+- **👥 2 personas en el mismo dispositivo:** pantalla de relevo que oculta las cartas entre turnos.
+- **🌐 Sala online:** crea sala, comparte el enlace/WhatsApp; el anfitrión puede añadir bots para rellenar. Los bots los mueve el navegador del anfitrión.
+- Si todos los humanos son eliminados, los bots terminan la partida a toda velocidad.
+
+## Reglas implementadas
+
+- **Roles:** 4 jugadores = Sheriff, Renegado, 2 Forajidos; 5 = +Ayudante; 6 = +Forajido; 7 = +Ayudante. Solo el Sheriff es público; los demás se revelan al morir. Victoria: Sheriff y ayudantes / Forajidos / Renegado (último en pie).
+- **16 personajes** con habilidad propia (Tuerto, Crupier, Calamidad, Forastero, Chuy, Jordán, Kit, Suertudo, Pablo, Pedro, Rosa, Sid, Matón, Susana, Buitre, Willy). El Sheriff tiene +1 vida.
+- **Mazo de 80 cartas con palo y valor:** Disparo, Esquiva, Trago, Taberna, Diligencia, Tren, Almacén, Sobresalto, Desarme, Duelo, Emboscada, Ráfaga; equipo (Barril, Mira, Caballo, Calabozo, Dinamita) y 5 armas con alcance 1–5.
+- Turno: *Dinamita → Calabozo → robar 2 → jugar → descartar hasta el límite de vidas*. «Sacar carta» (Dinamita, Calabozo, Barril) con palo y valor reales.
+- Distancias circulares sin contar eliminados, con Mira, Caballo, Rosa y Pablo. Un solo Disparo por turno (salvo Pistola Volcánica o Willy).
+- Con 0 vidas se puede jugar un Trago para salvarse (no con solo 2 jugadores vivos). Recompensa de 3 cartas por matar a un Forajido; el Sheriff que mata a un Ayudante pierde todas sus cartas.
+- **Bots:** deducen bandos con lo que es público (quién dispara al Sheriff, quién ataca a sospechosos) y juegan según su rol, sin ver las cartas ni los roles ocultos.
+
+## Equilibrio (bots Difíciles, 600 partidas con `node tests/balance.mjs`)
+
+| Jugadores | Sheriff | Forajidos | Renegado |
+|---|---|---|---|
+| 4 | 26 | 78 | 46 |
+| 5 | 99 | 40 | 11 |
+| 6 | 52 | 90 | 8 |
+| 7 | 71 | 72 | 7 |
+
+Con 4 y 6 jugadores (menos Ayudantes) ganan sobre todo los Forajidos; con 5 y 7 el Sheriff está más igualado. El Renegado protege al Sheriff hasta quedarse a solas con él (función `afinidad` de `bot.js`).
+
+## 🗣️ Voces
+
+El narrador anuncia los momentos clave (disparos, duelos, dinamita, calabozo, muertes, victoria…) y un forajido burlón se ríe cuando roba o desarma. Los textos están en `voces.json` y los audios en `assets/voces/`. Se activan o desactivan en el menú ☰ y en la pantalla de inicio.
+
+- Voces de tu cuenta de ElevenLabs: narrador **José Borda - Deep** y forajido **Ladrón. Burlón** (cámbialas en `tools/generar_voces.py`).
+- Para regenerar o añadir frases (la clave la pones tú en la terminal):
+
+```powershell
+$env:ELEVENLABS_API_KEY = "tu_clave"
+python tools/generar_voces.py --forzar --solo disparo,duelo
+```
+
+## 🎵 Música
+
+Dos pistas en bucle: `assets/audio/menu.mp3` (inicio y sala) y `assets/audio/partida.mp3` (durante el juego), con fundido al cambiar. Mientras habla el narrador la música baja sola. Se activa o desactiva en el menú ☰ y en la pantalla de inicio. Si falta un archivo, simplemente no suena.
+
+Generadas con ElevenLabs Music: western instrumental con silbido y guitarra para el inicio (60 s) y guitarra y armónica tranquilas para la partida (150 s). `TRAMO` en `musica.js` salta los silencios del principio y del final para que el bucle no tenga huecos; si las regeneras, ajústalo.
+
+Para regenerarlas (la clave necesita el permiso **Music Generation**; el estilo se cambia en `PISTAS`):
+
+```powershell
+$env:ELEVENLABS_API_KEY = "tu_clave"
+python tools/generar_musica.py
+```
+
+## 🎨 Ilustraciones
+
+Retratos de personajes y dibujos de cartas en estilo acuarela y tinta de novela del Oeste. El juego lee `assets/img/lista.json` y usa la ilustración si existe; si no, el emoji de respaldo.
+
+- Hechas las 39 con Canva: 16 retratos, 22 cartas y el reverso (originales en `..\ilustraciones_originales`).
+- El filtro de Canva bloquea armas de fuego y bebidas alcohólicas: las 5 armas son pistolas de dardos de juguete, el Trago es un zumo de naranja y el Disparo es un fogonazo sin arma.
+- Para rehacer alguna (también con el encargo de `tools/prompt_ilustraciones_chatgpt.md`), guárdala en `ilustraciones_originales` con su nombre y ejecuta:
+
+```powershell
+python tools/procesar_ilustraciones.py ..\ilustraciones_originales
+```
+
+## Pendiente
+
+Los «eventos» opcionales.
+
+## Notas de seguridad
+
+El estado completo de la partida viaja a todos los clientes (un jugador técnico podría ver las manos y roles con las herramientas del navegador). Es un juego entre amigos, no un casino. Las acciones son **transacciones**: si dos jugadores actúan a la vez nunca se pierde un movimiento.

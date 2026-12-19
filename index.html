@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#24150d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Forajidos del Oeste</title>
+  <meta name="claude:search" content="Juego de cartas del Lejano Oeste con roles ocultos para 4 a 7 jugadores, pensado para el móvil en vertical. Se juega contra bots o entre dos personas en el mismo móvil: sheriff, ayudantes, forajidos y renegado se disparan, esquivan y usan cartas ilustradas en acuarela. Incluye narrador con voz y música western.">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <div id="pasa" class="pasa" hidden><div class="pasa-caja"><div class="gr">🤠</div><h2 id="pasa-tit"></h2><p>Que nadie mire la pantalla hasta que lo tenga en las manos.</p><button class="btn grande primario" id="pasa-ok"></button></div></div>
+
+    <!-- ============ INICIO ============ -->
+    <section id="pantalla-inicio" class="pantalla" hidden>
+      <div class="inicio-caja">
+        <h1 class="titulo">Forajidos<br><span>del Oeste</span></h1>
+        <p class="sub">Roles ocultos, duelos y mucho plomo · 4 a 7 jugadores</p>
+        <div id="aviso-modo" class="aviso-modo" hidden></div>
+
+        <label class="campo">Tu nombre
+          <input id="in-nombre" type="text" maxlength="14" autocomplete="nickname" placeholder="Ej. Marta">
+        </label>
+        <div class="campo">Tu color
+          <div id="colores" class="colores"></div>
+        </div>
+
+        <div id="bloque-crear">
+          <div class="campo">Jugadores en total
+            <div class="chips total-chips"></div>
+            <small>Si no sois suficientes, los bots rellenan los huecos.</small>
+          </div>
+          <div class="campo">Dificultad de los bots
+            <div class="chips nivel-chips"></div>
+            <small class="nivel-desc"></small>
+          </div>
+          <div class="fila-btn">
+            <button class="btn grande primario" id="btn-solo">🤖 Jugar solo contra bots</button>
+          </div>
+          <div class="separador"><span>dos personas en este dispositivo</span></div>
+          <label class="campo">Nombre del 2.º jugador
+            <input id="in-nombre2" type="text" maxlength="14" autocomplete="off" placeholder="Ej. Pablo">
+          </label>
+          <div class="fila-btn">
+            <button class="btn grande" id="btn-local">👥 2 personas + bots</button>
+          </div>
+          <small class="nota">Os pasáis el móvil en cada turno: una pantalla de relevo oculta vuestras cartas.</small>
+          <div class="separador"><span>o juega con amigos</span></div>
+          <div class="fila-btn">
+            <button class="btn grande" id="btn-crear">🌐 Crear sala online</button>
+          </div>
+          <div class="separador"><span>o únete a una sala</span></div>
+        </div>
+        <div class="fila-union">
+          <input id="in-codigo" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="CÓDIGO" aria-label="Código de sala">
+          <button class="btn primario" id="btn-unir">Entrar</button>
+        </div>
+        <button class="btn" id="btn-ayuda-inicio" style="width:100%;margin-top:14px">❓ ¿Cómo se juega? (guía rápida)</button>
+        <button class="btn" id="btn-vel-inicio" style="width:100%;margin-top:8px">⏱️ Velocidad de los bots: Normal</button>
+        <button class="btn" id="btn-snd-inicio" style="width:100%;margin-top:8px">🔊 Sonido: activado</button>
+        <button class="btn" id="btn-voz-inicio" style="width:100%;margin-top:8px">🗣️ Voces del narrador: activadas</button>
+        <button class="btn" id="btn-musica-inicio" style="width:100%;margin-top:8px">🎵 Música: activada</button>
+      </div>
+    </section>
+
+    <!-- ============ LOBBY ============ -->
+    <section id="pantalla-lobby" class="pantalla" hidden>
+      <div class="inicio-caja">
+        <h2 class="lobby-titulo">Sala de espera</h2>
+        <div class="codigo-sala" id="lobby-codigo">----</div>
+        <div class="fila-btn">
+          <button class="btn primario" id="btn-copiar">📋 Copiar enlace de invitación</button>
+          <a class="btn" id="btn-whatsapp" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
+        </div>
+        <div id="lobby-jugadores" class="lobby-jugadores"></div>
+        <div class="campo" id="lobby-max">Jugadores en total
+          <div class="chips total-chips"></div>
+        </div>
+        <div class="campo" id="lobby-nivel" hidden>Dificultad de los bots que añadas
+          <div class="chips nivel-chips"></div>
+        </div>
+        <div class="campo" id="lobby-colores-wrap">Cambiar mi color
+          <div id="lobby-colores" class="colores"></div>
+        </div>
+        <div class="fila-btn">
+          <button class="btn grande primario" id="btn-empezar">Empezar partida</button>
+          <button class="btn" id="btn-bot" hidden>🤖 Añadir bot</button>
+          <button class="btn" id="btn-rellenar" hidden>🤖 Rellenar con bots</button>
+          <button class="btn" id="btn-salir-lobby">Salir de la sala</button>
+        </div>
+        <p id="lobby-estado" class="sub"></p>
+      </div>
+    </section>
+
+    <!-- ============ JUEGO ============ -->
+    <section id="pantalla-juego" class="pantalla" hidden>
+      <header id="top">
+        <div id="turno-info" class="turno-info"></div>
+        <button id="btn-log" class="ib" aria-label="Registro">📜</button>
+        <button id="btn-ayuda" class="ib" aria-label="Ayuda">?</button>
+        <button id="btn-menu" class="ib" aria-label="Menú">☰</button>
+      </header>
+      <div id="rivales" class="rivales"></div>
+      <div id="centro" class="centro"></div>
+      <div id="yo" class="yo"></div>
+      <div id="panel" class="panel">
+        <div id="instruccion" class="instruccion"></div>
+        <div id="botones" class="botones"></div>
+      </div>
+      <div id="minilog" class="minilog"></div>
+      <div id="mano" class="mano"></div>
+    </section>
+  </main>
+
+  <div id="modal-fondo" hidden><div id="modal" role="dialog" aria-modal="true"></div></div>
+  <div id="toast" role="status"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
