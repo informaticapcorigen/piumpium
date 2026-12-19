@@ -7,7 +7,7 @@
  *
  * Pila de decisiones pendientes: s.cola (la última es la activa).
  *   continuar  (auto)  pasos del inicio de turno: dinamita → calabozo → robo
- *   inicio             el jugador elige de dónde roba (Chuy Manolarga, Don Rancho) o qué devuelve (Tomás Lupa)
+ *   inicio             el jugador elige de dónde roba (Chuy Manolarga, Don Rancho) o qué devuelve (Tommy Smoke)
  *   ataque             un disparo / ráfaga / emboscada espera respuesta del objetivo
  *   duelo              duelo en curso (actor = a quién le toca descartar un PiumPium)
  *   emporio            elección de cartas del almacén
@@ -88,16 +88,16 @@ export const PERSONAJES = {
   forastero: { n: 'El Forastero',   v: 3, e: '🥷', d: 'Cuando un jugador le hiere, le roba una carta de la mano.' },
   chuy:      { n: 'Chuy Manolarga',     v: 4, e: '🧔', d: 'Puede robar la 1.ª carta de la mano de otro jugador.' },
   jordan:    { n: 'Abuelo Tonel',         v: 3, e: '🧙', d: 'Tiene un Barril permanente (además de los que juegue).' },
-  kit:       { n: 'Tomás Lupa',     v: 4, e: '🕵️', d: 'Roba 3 cartas y devuelve 1 encima del mazo.' },
-  suertudo:  { n: 'Álvaro Trébol',       v: 4, e: '🍀', d: 'En cada «sacar carta» saca 2 y elige la mejor.' },
-  pablo:     { n: 'Pancho Escurridizo',  v: 4, e: '🏃', d: 'Los demás le ven a 1 de distancia más.' },
+  kit:       { n: 'Tommy Smoke',     v: 4, e: '🕵️', d: 'Roba 3 cartas y devuelve 1 encima del mazo.' },
+  suertudo:  { n: 'Dandy Trébol',       v: 4, e: '🍀', d: 'En cada «sacar carta» saca 2 y elige la mejor.' },
+  pablo:     { n: 'Álvaro Mole',  v: 4, e: '🕳️', d: 'Los demás le ven a 1 de distancia más.' },
   pedro:     { n: 'Don Rancho',  v: 4, e: '🧑‍🌾', d: 'Puede robar la 1.ª carta del descarte.' },
   rosa:      { n: 'Rosa Catalejo',     v: 4, e: '👩‍🎤', d: 'Ve a los demás a 1 de distancia menos.' },
   sid:       { n: 'Doc Jarabe',    v: 4, e: '🧑‍⚕️', d: 'Descarta 2 cartas para recuperar 1 vida (cuando quiera).' },
   maton:     { n: 'Toro Malacara',  v: 4, e: '🦹', d: 'Sus PiumPiums necesitan 2 Esquivas para fallar.' },
   susana:    { n: 'Lola Bolsillos',         v: 4, e: '👩‍🦰', d: 'Si se queda sin cartas en la mano, roba 1.' },
   buitre:    { n: 'Enterrador Cuervo',     v: 4, e: '🦅', d: 'Se queda con las cartas de los jugadores eliminados.' },
-  willy:     { n: 'Luiso Gatillo',  v: 4, e: '👦', d: 'Puede jugar todos los PiumPiums que quiera.' },
+  willy:     { n: 'Luiso Perro Loco', v: 4, e: '🐶', d: 'Puede jugar todos los PiumPiums que quiera.' },
 };
 
 /* --------------------------------------------------------------- utilidades */
@@ -225,7 +225,7 @@ function siguienteTurno(s) {
   iniciarTurno(s);
 }
 
-/** Saca una carta del mazo al descarte (2 para Álvaro Trébol, que elige la mejor). Devuelve {ok, carta}. */
+/** Saca una carta del mazo al descarte (2 para Dandy Trébol, que elige la mejor). Devuelve {ok, carta}. */
 function sacarCarta(s, seat, pred, para) {
   const j = s.jugadores[seat];
   const cs = sacarDelMazo(s, j.pers === 'suertudo' ? 2 : 1);

@@ -577,7 +577,7 @@ function mostrarAyuda() {
     <p>Cada jugador recibe en secreto un <b>rol</b>. Solo el Sheriff ⭐ es público.</p>
     <ul><li>⭐ <b>Sheriff</b>: sobrevive y elimina a los forajidos y al Lobo solitario.</li><li>🤠 <b>Ayudante</b>: protege al Sheriff.</li><li>💀 <b>Forajido</b>: mata al Sheriff.</li><li>🐺 <b>Lobo solitario</b>: debe quedar el último en pie (primero ayuda al Sheriff y después lo elimina).</li></ul>
     <h3>Tu turno</h3>
-    <ul><li>Se roban 2 cartas (y se resuelven antes la Dinamita y el Calabozo si los tienes).</li><li>Juega las cartas que quieras. Solo <b>un PiumPium</b> por turno (salvo con la Pistolita o Luiso Gatillo).</li><li>Al terminar, descarta hasta tener tantas cartas como <b>vidas</b>.</li></ul>
+    <ul><li>Se roban 2 cartas (y se resuelven antes la Dinamita y el Calabozo si los tienes).</li><li>Juega las cartas que quieras. Solo <b>un PiumPium</b> por turno (salvo con la Pistolita o Luiso Perro Loco).</li><li>Al terminar, descarta hasta tener tantas cartas como <b>vidas</b>.</li></ul>
     <h3>Distancias</h3>
     <p>Los jugadores forman un círculo. La distancia es el camino más corto entre vosotros (los eliminados no cuentan). Tu <b>alcance</b> es 1 de base y lo mejoran las armas; la <b>Mira</b> y el <b>Caballo</b> modifican la distancia. El número 📏 de cada jugador es su distancia hasta ti (verde = a tu alcance).</p>
     <h3>Consejos de manejo</h3>
