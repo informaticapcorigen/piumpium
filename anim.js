@@ -20,6 +20,7 @@ let cfg = {
   modo: () => 'completas',    // 'completas' | 'reducidas'
   rapido: () => false,        // bots en velocidad alta: todo más corto
   textoCarta: () => '🂠',     // tipo de carta → emoji
+  evento: () => {},           // suceso → el modo 3D hace su gesto (disparar, encogerse, caer...)
 };
 export function configurar(c) { cfg = Object.assign(cfg, c); }
 
@@ -209,6 +210,7 @@ const SONIDO = {
 function sonidoDe(e) { if (SONIDO[e.t]) cfg.sonar(SONIDO[e.t]); }
 
 async function reproducir(e, atrasado) {
+  try { cfg.evento(e); } catch (err) { console.warn('anim 3d', e.t, err); }
   if (cfg.modo() !== 'completas' || atrasado) return reducida(e);
   const f = FULL[e.t];
   if (f) await f(e); else sonidoDe(e);

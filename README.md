@@ -146,3 +146,8 @@ Los «eventos» opcionales.
 ## Notas de seguridad
 
 El estado completo de la partida viaja a todos los clientes (un jugador técnico podría ver las manos y roles con las herramientas del navegador). Es un juego entre amigos, no un casino. Las acciones son **transacciones**: si dos jugadores actúan a la vez nunca se pierde un movimiento.
+
+## Créditos de terceros
+
+- **Modelo 3D de los vaqueros** (`assets/3d/vaquero.glb`): «Man», de Quaternius, con licencia **CC0 1.0** (dominio público). https://poly.pizza/m/HMnuH5geEG · https://quaternius.com
+- **Three.js r170** (`vendor/`): three.module.min.js, GLTFLoader, SkeletonUtils y BufferGeometryUtils, con licencia MIT. https://threejs.org

@@ -79,10 +79,11 @@ function pintar3D(s, orden, objetivos, actor) {
   const vivoYo = s.jugadores[vista].vivo;
   M3.pintar({
     onTocar: (i) => clickJugador(i),
+    yo: vista, actor: actor != null && s.jugadores[actor] && s.jugadores[actor].vivo ? actor : s.turno,
     rivales: orden.map((i) => {
       const j = s.jugadores[i];
       return {
-        seat: i, nombre: (j.bot ? '🤖' : '') + (j.bot ? j.nombre.replace(/^Bot\s+/i, '') : j.nombre), color: R.colorHex(j.color),
+        seat: i, pers: j.pers, nombre: (j.bot ? '🤖' : '') + (j.bot ? j.nombre.replace(/^Bot\s+/i, '') : j.nombre), color: R.colorHex(j.color),
         vidas: j.vidas, max: j.max, cartas: j.mano.length, dist: vivoYo && j.vivo ? R.dist(s, vista, i) : null,
         muerto: !j.vivo, activo: i === s.turno && j.vivo, objetivo: objetivos.includes(i),
         carcel: j.mesa.some((c) => c.t === 'carcel'), rol: j.revelado ? ' ' + ROLES[j.rol].e : '',
@@ -139,6 +140,7 @@ function configurarAnimaciones() {
     modo: () => pref.anim,
     rapido: () => pref.vel === 'alta',
     textoCarta: (t) => (CARTAS[t] ? CARTAS[t].e : '🂠'),
+    evento: (e) => { if (M3 && $('pantalla-juego').classList.contains('en3d')) M3.evento(e); },
   });
 }
 
