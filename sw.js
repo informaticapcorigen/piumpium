@@ -11,10 +11,10 @@
  *   online se desactivan solas.
  * ========================================================================== */
 // Cambiar el número al añadir voces o ilustraciones: así los móviles ya instalados las guardan también
-const CACHE = 'piumpium-v8';
+const CACHE = 'piumpium-v9';
 const NUCLEO = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'app.js', 'game-rules.js', 'bot.js', 'network.js', 'firebase-config.js', 'almacen.js', 'voz.js', 'musica.js', 'anim.js', 'efectos.js',
+  'app.js', 'game-rules.js', 'bot.js', 'network.js', 'firebase-config.js', 'almacen.js', 'voz.js', 'musica.js', 'anim.js', 'efectos.js', 'modo3d.js', 'vendor/three.module.min.js',
   'voces.json', 'efectos.json','assets/img/lista.json', 'assets/audio/menu.mp3', 'assets/audio/partida.mp3',
   'assets/icono-192.png', 'assets/icono-512.png', 'assets/icono-180.png',
 ];
