@@ -246,3 +246,13 @@ img.fx { height: auto; filter: drop-shadow(0 3px 3px #0008); }
 .carta .arte { width: 100%; flex: 1; min-height: 0; border-radius: 5px; background: center/cover no-repeat; border: 1px solid #0003; }
 .carta:has(.arte) { padding: 15px 4px 4px; justify-content: flex-start; }
 .carta.mini .arte { border-radius: 3px; }
+
+/* ---- Modo 3D: la escena llena el tapete; las fichas 2D quedan invisibles (anim.js las usa para saber dónde está cada rival) */
+.escena3d { display: none; }
+.en3d .escena3d { display: block; position: absolute; inset: 0; z-index: 0; border-radius: 10px; overflow: hidden; }
+.escena3d canvas { width: 100%; height: 100%; display: block; }
+.en3d .tapete { height: max(var(--h, 300px), 44vh); margin: 0; }
+.en3d .tablero-mesa, .en3d .mi-silla { display: none; }
+.en3d .rivales { pointer-events: none; }
+.en3d #rivales .tile { opacity: 0; pointer-events: none; }
+.en3d .centro:not(.con-emporio) { top: auto; bottom: 4px; translate: -50% 0; width: auto; transform: scale(.8); transform-origin: bottom center; pointer-events: none; }

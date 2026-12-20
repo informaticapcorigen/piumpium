@@ -24,7 +24,7 @@ let ultimoJuego = null, vozVista = 0, turnoVisto = null, animVista = null;
 
 const PREF_KEY = 'fdo_pref';
 const movReducido = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pref = Object.assign({ nombre: '', color: 'rojo', total: 4, nivel: 2, vel: 'normal', snd: true, anim: movReducido ? 'reducidas' : 'completas' },(() => { try { return JSON.parse(leerLS(PREF_KEY) || '{}'); } catch { return {}; } })());
+const pref = Object.assign({ nombre: '', color: 'rojo', total: 4, nivel: 2, vel: 'normal', snd: true, modo3d: false, anim: movReducido ? 'reducidas' : 'completas' },(() => { try { return JSON.parse(leerLS(PREF_KEY) || '{}'); } catch { return {}; } })());
 const guardarPref = () => guardarLS(PREF_KEY, JSON.stringify(pref));
 
 /* ---------------------------------------------------------------- utilidades */
@@ -42,6 +42,7 @@ function cerrarModal() { $('modal-fondo').hidden = true; $('modal').innerHTML = 
 function pantalla(id) {
   ['inicio', 'lobby', 'juego'].forEach((p) => { $('pantalla-' + p).hidden = p !== id; });
   ponerMusica(id === 'juego' ? 'partida' : 'menu');
+  if (id !== 'juego' && M3) M3.activo(false);
 }
 const seatsLocales = (s) => s.jugadores.map((j, i) => (j.id === N.pid() || j.local ? i : -1)).filter((i) => i >= 0);
 const esHost = () => sala && sala.host === N.pid();
@@ -52,6 +53,43 @@ const ART = new Set();
 const artURL = (k) => `assets/img/${k}.png`;
 async function cargarArte() {
   try { (await (await fetch('assets/img/lista.json', { cache: 'no-cache' })).json()).forEach((k) => ART.add(k)); } catch { /* sin ilustraciones: emojis */ }
+}
+/* ---------------------------------------------------------------------- modo 3D */
+// modo3d.js (y Three.js, ~700 KB) solo se carga si el jugador activa el 3D. Si no hay WebGL, se sigue en 2D.
+let M3 = null, cargando3D = false, falla3D = false;
+function usar3D() {
+  if (!pref.modo3d || falla3D) return false;
+  if (M3) return true;
+  if (!cargando3D) {
+    cargando3D = true;
+    import('./modo3d.js').then((m) => {
+      if (!m.iniciar($('tapete'))) { falla3D = true; toast('Este móvil no puede con el 3D: se queda en 2D'); }
+      else M3 = m;
+      if (sala && sala.juego && !$('pantalla-juego').hidden) pintarJuego();
+    }).catch(() => { falla3D = true; toast('No se pudo cargar el modo 3D'); });
+  }
+  return false;
+}
+function pintar3D(s, orden, objetivos, actor) {
+  const en3d = usar3D();
+  $('pantalla-juego').classList.toggle('en3d', en3d);
+  if (!M3) return;
+  M3.activo(en3d);
+  if (!en3d) return;
+  const vivoYo = s.jugadores[vista].vivo;
+  M3.pintar({
+    onTocar: (i) => clickJugador(i),
+    rivales: orden.map((i) => {
+      const j = s.jugadores[i];
+      return {
+        seat: i, nombre: (j.bot ? '🤖' : '') + (j.bot ? j.nombre.replace(/^Bot\s+/i, '') : j.nombre), color: R.colorHex(j.color),
+        vidas: j.vidas, max: j.max, cartas: j.mano.length, dist: vivoYo && j.vivo ? R.dist(s, vista, i) : null,
+        muerto: !j.vivo, activo: i === s.turno && j.vivo, objetivo: objetivos.includes(i),
+        carcel: j.mesa.some((c) => c.t === 'carcel'), rol: j.revelado ? ' ' + ROLES[j.rol].e : '',
+        retrato: ART.has('pers_' + j.pers) ? artURL('pers_' + j.pers) : null,
+      };
+    }),
+  });
 }
 const retrato = (pers, cls = '') => (ART.has('pers_' + pers) ? `<img class="retrato ${cls}" src="${artURL('pers_' + pers)}" alt="">` : `<span class="em">${PERSONAJES[pers].e}</span>`);
 
@@ -138,6 +176,7 @@ function pintarInicio() {
   $('btn-snd-inicio').textContent = '🔊 Sonido: ' + (pref.snd ? 'activado' : 'desactivado');
   $('btn-voz-inicio').textContent = '🗣️ Voces del narrador: ' + (vozActiva() ? 'activadas' : 'desactivadas');
   $('btn-musica-inicio').textContent = '🎵 Música: ' + (musicaActiva() ? 'activada' : 'desactivada');
+  $('btn-3d-inicio').textContent = '🎲 Modo 3D: ' + (pref.modo3d ? 'activado' : 'desactivado');
   $('btn-anim-inicio').textContent = '✨ Animaciones: ' + (pref.anim === 'reducidas' ? 'reducidas' : 'completas');
   const av = $('aviso-modo');
   ['btn-crear', 'btn-unir', 'in-codigo'].forEach((id) => { $(id).disabled = !N.firebaseActivo(); });
@@ -436,6 +475,7 @@ function pintarJuego() {
   $('mi-silla').style.setProperty('--c', R.colorHex(yoJ.color));
   $('mi-silla').textContent = 'Tú';
   rv.querySelectorAll('.tile').forEach((t) => { t.onclick = () => clickJugador(+t.dataset.i); });
+  pintar3D(s, orden, objetivos, actor);
 
   // Centro: mazo, descarte y último suceso / almacén
   const top = R.cima(s);
@@ -649,6 +689,7 @@ function mostrarMenu() {
     <button class="btn" id="m-voz">🗣️ Voces: ${vozActiva() ? 'activadas' : 'desactivadas'}</button>
     <button class="btn" id="m-musica">🎵 Música: ${musicaActiva() ? 'activada' : 'desactivada'}</button>
     <button class="btn" id="m-vel">⏱️ Velocidad de los bots: ${pref.vel === 'alta' ? 'Alta' : 'Normal'}</button>
+    <button class="btn" id="m-3d">🎲 Modo 3D: ${pref.modo3d ? 'activado' : 'desactivado'}</button>
     <button class="btn" id="m-anim">✨ Animaciones: ${pref.anim === 'reducidas' ? 'reducidas' : 'completas'}</button>
     <button class="btn" id="m-ayuda">❓ Cómo se juega</button>
     <button class="btn peligro" id="m-salir">🚪 Abandonar la partida</button>
@@ -657,6 +698,7 @@ function mostrarMenu() {
   $('m-voz').onclick = () => { activarVoz(!vozActiva()); mostrarMenu(); };
   $('m-musica').onclick = () => { activarMusica(!musicaActiva()); mostrarMenu(); };
   $('m-vel').onclick = () => { pref.vel = pref.vel === 'alta' ? 'normal' : 'alta'; guardarPref(); mostrarMenu(); };
+  $('m-3d').onclick = () => { pref.modo3d = !pref.modo3d; falla3D = false; guardarPref(); mostrarMenu(); if (sala && sala.juego) pintarJuego(); };
   $('m-anim').onclick = () => { pref.anim = pref.anim === 'reducidas' ? 'completas' : 'reducidas'; guardarPref(); mostrarMenu(); };
   $('m-ayuda').onclick = mostrarAyuda;
   $('m-ok').onclick = cerrarModal;
@@ -722,6 +764,7 @@ function bind() {
   for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, alTocar, { passive: true });
   $('btn-voz-inicio').onclick = () => { activarVoz(!vozActiva()); pintarInicio(); };
   $('btn-musica-inicio').onclick = () => { activarMusica(!musicaActiva()); pintarInicio(); };
+  $('btn-3d-inicio').onclick = () => { pref.modo3d = !pref.modo3d; falla3D = false; guardarPref(); pintarInicio(); };
   $('btn-anim-inicio').onclick = () => { pref.anim = pref.anim === 'reducidas' ? 'completas' : 'reducidas'; guardarPref(); pintarInicio(); };
   alHablar(atenuarMusica);
   configurarAnimaciones();
